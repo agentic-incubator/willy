@@ -1,0 +1,33 @@
+# Tag vX.Y.Z to release: builds every platform, publishes archives with checksums.txt, and updates the
+# Homebrew formula in agentic-incubator/homebrew-tap (needs the HOMEBREW_TAP_TOKEN secret).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"  # minimum 1.26 (go.mod); latest 1.26 patch
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.tar.gz, dist/*.zip

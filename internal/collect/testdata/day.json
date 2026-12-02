@@ -1,0 +1,34 @@
+{
+  "_comment": "Made-up data for tests. Never put real messages here.",
+  "chats": [
+    {"jid": "15550001111@s.whatsapp.net", "kind": "dm", "name": "+15550001111"},
+    {"jid": "15550002222@s.whatsapp.net", "kind": "dm", "name": "Alex Rivera"},
+    {"jid": "100@g.us", "kind": "group", "name": "Book Swap"},
+    {"jid": "200@g.us", "kind": "group", "name": "Garden Club"},
+    {"jid": "201@g.us", "kind": "group", "name": "Announcements"},
+    {"jid": "202@g.us", "kind": "group", "name": "Seed Exchange"},
+    {"jid": "300@newsletter", "kind": "newsletter", "name": "City News"},
+    {"jid": "400@g.us", "kind": "group", "name": "Old Reunion"}
+  ],
+  "groups": [
+    {"JID": "100@g.us", "Name": "Book Swap"},
+    {"JID": "200@g.us", "Name": "Garden Club", "IsParent": true},
+    {"JID": "201@g.us", "Name": "Announcements", "LinkedParentJID": "200@g.us"},
+    {"JID": "202@g.us", "Name": "Seed Exchange", "LinkedParentJID": "200@g.us"},
+    {"JID": "400@g.us", "Name": "Old Reunion"}
+  ],
+  "messages": [
+    {"ChatJID": "100@g.us", "MsgID": "old", "SenderJID": "15550003333@s.whatsapp.net", "SenderName": "Jo", "Timestamp": "2026-11-30T09:00:00-08:00", "Text": "yesterday's news"},
+    {"ChatJID": "15550001111@s.whatsapp.net", "MsgID": "d1", "SenderJID": "15550001111@s.whatsapp.net", "Timestamp": "2026-12-01T18:00:00-08:00", "Text": "Hi, are you still selling the bike?"},
+    {"ChatJID": "15550002222@s.whatsapp.net", "MsgID": "d2", "SenderJID": "15550002222@s.whatsapp.net", "SenderName": "Alex Rivera", "Timestamp": "2026-12-01T10:00:00-08:00", "Text": "Lunch Thursday?"},
+    {"ChatJID": "15550002222@s.whatsapp.net", "MsgID": "d3", "SenderJID": "me@s.whatsapp.net", "FromMe": true, "Timestamp": "2026-12-01T10:05:00-08:00", "Text": "Yes, noon works"},
+    {"ChatJID": "100@g.us", "MsgID": "g1", "SenderJID": "15550003333@s.whatsapp.net", "SenderName": "Jo", "Timestamp": "2026-12-01T12:00:00-08:00", "Text": "Sam, can you bring the list? https://example.com/books/list."},
+    {"ChatJID": "100@g.us", "MsgID": "g2", "SenderJID": "15550004444@s.whatsapp.net", "SenderName": "Pat", "Timestamp": "2026-12-01T12:01:00-08:00", "ReactionToID": "g1", "ReactionEmoji": "+1"},
+    {"ChatJID": "100@g.us", "MsgID": "g3", "SenderJID": "15550004444@s.whatsapp.net", "SenderName": "Pat", "Timestamp": "2026-12-01T12:02:00-08:00", "Text": "Same link again https://example.com/books/list"},
+    {"ChatJID": "100@g.us", "MsgID": "g4", "SenderJID": "15550004444@s.whatsapp.net", "SenderName": "Pat", "Timestamp": "2026-12-01T12:03:00-08:00", "Text": "oops wrong chat", "Revoked": true},
+    {"ChatJID": "201@g.us", "MsgID": "a1", "SenderJID": "15550005555@s.whatsapp.net", "SenderName": "Lee", "Timestamp": "2026-12-01T08:00:00-08:00", "Text": "Plant sale moved to Saturday 10am."},
+    {"ChatJID": "202@g.us", "MsgID": "v1", "SenderJID": "15550006666@s.whatsapp.net", "SenderName": "Kim", "Timestamp": "2026-12-01T19:30:00-08:00", "MediaType": "audio"},
+    {"ChatJID": "300@newsletter", "MsgID": "n1", "SenderJID": "300@newsletter", "Timestamp": "2026-12-01T07:00:00-08:00", "Text": "Road closures this weekend on Main Street."},
+    {"ChatJID": "status@broadcast", "MsgID": "s1", "SenderJID": "15550006666@s.whatsapp.net", "Timestamp": "2026-12-01T07:00:00-08:00", "Text": "status update"}
+  ]
+}

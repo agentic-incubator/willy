@@ -1,0 +1,11 @@
+{
+  "name": "willy",
+  "owner": { "name": "agentic-incubator" },
+  "plugins": [
+    {
+      "name": "willy",
+      "source": "./",
+      "description": "A daily brief of your WhatsApp, written by Claude. Read-only."
+    }
+  ]
+}
