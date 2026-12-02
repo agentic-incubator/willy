@@ -49,7 +49,8 @@ func (p Plan) SyncArgs() []string {
 	if p.Store != "" {
 		args = append(args, "--store", p.Store)
 	}
-	args = append(args, "sync", "--follow")
+	// quiet: don't tell WhatsApp this device is active, so the phone keeps ringing for new messages.
+	args = append(args, "sync", "--follow", "--presence-mode", "quiet")
 	if p.MaxDBSize != "" {
 		args = append(args, "--max-db-size", p.MaxDBSize)
 	}

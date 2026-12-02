@@ -19,41 +19,60 @@ every link that was shared. It only ever reads. It never sends a message.
 
 - **Needs you** first: questions aimed at you, mentions, and 1:1 chats waiting for your reply.
 - **Dates and deadlines** pulled from every chat, with real dates.
-- **Communities** with their Announcements and groups, then other **groups**, **1:1 chats** and **Channels**.
+- **Communities** with their Announcements and groups, then other **groups**, **1:1 chats** and **Channels**
+  (Channel posts appear when wacli has synced them; see [Good to know](#good-to-know)).
 - **Voice notes** transcribed on your computer (whisper.cpp). Audio never leaves it.
 - **Links shared**, deduplicated, with who shared them where.
 - Delivered as a **Markdown** file (default), a styled **HTML** page, an **email** to yourself,
   an **Obsidian** note, or a **Notion** page. Pick any mix.
-- At **6:00 AM** your time by default. If your computer was asleep, it catches up when it wakes.
+- At **6:00 AM** your time by default. On a Mac or Linux, if your computer was asleep at that time, the
+  brief runs when it wakes, and still covers the 24 hours up to 6:00 AM.
 
 ## Install
 
-You need a Mac (macOS 15 or newer) or Linux, the WhatsApp app on your phone, and
-[Claude Code](https://code.claude.com/docs) signed in with your Claude subscription. Windows support is in
-progress.
+You need:
 
-The easy way is to let Claude do it. In Claude Code:
+- A Mac with macOS 15 or newer, or Linux. Windows support is in progress.
+- WhatsApp on your phone.
+- [Claude Code](https://code.claude.com/docs), signed in with your Claude subscription.
+
+### The easy way: let Claude do it
+
+In Claude Code:
 
 ```text
 /plugin marketplace add agentic-incubator/willy
 /plugin install willy@willy
-/willy-setup
+/willy:willy-setup
 ```
 
-`/willy-setup` checks what's already on your computer, installs only what's missing (asking first), links
+(`/willy-setup` works too, unless another command already has that name. You can also just say
+"set up willy".)
+
+Setup checks what's already on your computer and installs only what's missing, asking first. Then it links
 WhatsApp with a QR code, asks how you want your brief, schedules it, and does a test run.
 
-Prefer the terminal? With [Homebrew](https://brew.sh):
+### By hand
+
+With [Homebrew](https://brew.sh), once the first release is out:
 
 ```sh
 brew install agentic-incubator/tap/willy   # also installs wacli, ffmpeg and whisper.cpp
 ```
 
-then run `/willy-setup` in Claude Code, or do it by hand:
+Before then, or without Homebrew, build willy with [Go](https://go.dev/dl/) 1.26 or newer and add its
+helpers separately:
+
+```sh
+go install github.com/agentic-incubator/willy/cmd/willy@latest
+brew install openclaw/tap/wacli ffmpeg whisper-cpp   # or see wacli's releases page for Linux
+```
+
+Then set it up:
 
 ```sh
 wacli auth                         # scan the QR code: WhatsApp > Settings > Linked devices > Link a device
-willy model download               # voice-note transcription model (about 150 MB)
+willy model download               # voice-note model (about 150 MB; "small" is about 500 MB and more accurate)
 willy config set brief.formats markdown,html
 willy schedule install             # background sync + the 6 AM brief
 willy run --now --dry-run          # try it
@@ -66,23 +85,72 @@ willy run --now --dry-run          # try it
 | `willy run --now` | Write and deliver a brief for the last 24 hours, now |
 | `willy run --now --hours 72` | Catch up on the last three days |
 | `willy doctor` | Check everything and say what to fix |
-| `willy config show` | See your settings; change them with `willy config set` or `/willy-config` |
+| `willy config show` | See your settings; change them with `willy config set` or `/willy:willy-config` |
+| `willy secret set email-password` | Save the email app password (or `notion-token`) in your keychain |
+| `willy schedule show` | See when the jobs run |
 | `willy schedule uninstall` | Stop the background jobs |
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Your briefs | `~/Documents/willy/YYYY-MM-DD.md` (and `.html`), or your Obsidian vault |
+| Settings | `~/.config/willy/config.toml` |
+| WhatsApp copy | wacli's store: `~/.wacli` on a Mac, `~/.local/state/wacli` on Linux |
+| Logs | `~/Library/Logs/willy` on a Mac, `~/.local/state/willy/logs` on Linux |
 
 ## Privacy
 
-- Your messages are copied to a database on your computer (wacli's store, owner-only permissions).
+- Your messages are copied to a database on your computer, in wacli's store. It stays there until you
+  delete it (it's capped at 4 GB by default).
 - Each morning, the last 24 hours of message text and voice-note transcripts go to Anthropic through your
   own Claude subscription, to write the brief. That includes other people's messages in your groups.
   Claude runs with no tools, so text inside a message can't make it do anything.
 - The brief goes only where you send it. Email and Notion copies live in those services.
-- Email passwords and Notion tokens are kept in your OS keychain, never in willy's config file.
+- Email passwords and Notion tokens are kept in the macOS Keychain or the Linux Secret Service
+  (`secret-tool`), never in willy's config file.
 
 ## How it works
 
 <p align="center">
   <img src="assets/how-it-works.svg" width="880" alt="Your phone stays linked to wacli, which copies WhatsApp to a private store on your computer all day. Every morning at 6 AM willy reads the last 24 hours from that store, read-only, grouped by Community, group, 1:1 chat and Channel, and turns voice notes into text on your computer with whisper.cpp. Claude, with no tools, writes the brief, and willy delivers it as Markdown, HTML, email, Obsidian or Notion. willy never sends anything.">
 </p>
+
+## Good to know
+
+- **Channels.** wacli lists the Channels you follow, but it doesn't yet promise to sync their posts. If a
+  Channel shows no posts, that's why.
+- **Your computer has to be on.** Messages are copied while your computer is awake and signed in. If it was
+  asleep, the morning brief can run before the copy has caught up: run `willy run --now` a few minutes
+  later for a complete one, or `--hours 48` to catch up on more.
+- **Your phone keeps its notifications.** The background sync tells WhatsApp it's a quiet device, so your
+  phone keeps buzzing for new messages as usual.
+- **Your phone has to check in.** WhatsApp signs out linked devices if your phone is offline for too long.
+  If that happens, `willy doctor` says so, and `wacli auth` links again.
+- **It only reads.** There's no code in willy that sends, reacts, marks as read or joins anything, and a
+  test checks that the scheduled jobs never send.
+
+## Uninstall
+
+```sh
+willy schedule uninstall                                  # stop the background jobs
+wacli auth logout                                         # or remove "wacli" under Linked devices on your phone
+rm -rf ~/.config/willy ~/.local/share/willy               # settings and the voice model
+```
+
+Your briefs stay in `~/Documents/willy` until you delete them. Delete wacli's store (see
+[Where things live](#where-things-live)) to remove the WhatsApp copy.
+
+## Contributing
+
+Issues and pull requests are welcome. Never include real messages, names, phone numbers or screenshots:
+test data is made up. Before a pull request, run:
+
+```sh
+go vet ./... && go test ./... && golangci-lint run
+```
+
+CI also runs shellcheck, actionlint and a link check. See [AGENTS.md](AGENTS.md) for the rules.
 
 ## Credits
 

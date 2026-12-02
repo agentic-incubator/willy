@@ -13,7 +13,7 @@ func plan() Plan {
 func TestLaunchd(t *testing.T) {
 	p := plan()
 	s := p.launchd(syncLabel, p.SyncArgs(), true)
-	for _, want := range []string{"<string>dev.willy.sync</string>", "<string>sync</string>", "<string>--follow</string>", "<key>KeepAlive</key><true/>", "<string>" + filepath.Join("/tmp/willy logs", "dev.willy.sync.log") + "</string>"} {
+	for _, want := range []string{"<string>dev.willy.sync</string>", "<string>sync</string>", "<string>--follow</string>", "<string>--presence-mode</string>", "<string>quiet</string>", "<key>KeepAlive</key><true/>", "<string>" + filepath.Join("/tmp/willy logs", "dev.willy.sync.log") + "</string>"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("sync plist missing %q", want)
 		}
@@ -32,7 +32,7 @@ func TestSystemd(t *testing.T) {
 	if !strings.Contains(p.systemdTimer(), "OnCalendar=*-*-* 06:05:00\nPersistent=true") {
 		t.Error("timer wrong")
 	}
-	if !strings.Contains(p.systemdSync(), "ExecStart=/opt/homebrew/bin/wacli sync --follow --max-db-size 4GB") {
+	if !strings.Contains(p.systemdSync(), "ExecStart=/opt/homebrew/bin/wacli sync --follow --presence-mode quiet --max-db-size 4GB") {
 		t.Errorf("sync unit wrong:\n%s", p.systemdSync())
 	}
 }
