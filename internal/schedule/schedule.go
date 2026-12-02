@@ -2,14 +2,17 @@
 //
 //   - macOS: launchd agents in ~/Library/LaunchAgents (dev.willy.sync, dev.willy.brief).
 //   - Linux: systemd user units in ~/.config/systemd/user (willy-sync.service, willy-brief.timer).
-//   - Windows: Task Scheduler tasks (willy-sync at logon, willy-brief daily).
+//   - Windows: Task Scheduler tasks (willy-sync at sign-in, willy-brief daily), created from task files in
+//     %AppData%\willy\tasks so they can catch up after sleep and need no admin rights.
 //
-// Missed briefs run when the computer wakes: launchd runs a missed calendar job on wake, and the systemd
-// timer is Persistent. Jobs run only while the user is signed in, as the user.
+// Missed briefs run when the computer wakes: launchd runs a missed calendar job on wake, the systemd
+// timer is Persistent, and the Windows task has StartWhenAvailable. Jobs run only while the user is
+// signed in, as the user.
 package schedule
 
 import (
 	"bytes"
+	"encoding/binary"
 	"fmt"
 	"html"
 	"os"
@@ -18,6 +21,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"unicode/utf16"
 )
 
 const (
@@ -41,6 +45,7 @@ type Plan struct {
 type File struct {
 	Path    string
 	Content string
+	UTF16   bool // write as UTF-16LE with a byte order mark (Windows task files)
 }
 
 // SyncArgs is the long-running wacli sync command.
@@ -70,19 +75,46 @@ func (p Plan) Files() ([]File, error) {
 	case "darwin":
 		dir := filepath.Join(home, "Library", "LaunchAgents")
 		return []File{
-			{filepath.Join(dir, syncLabel+".plist"), p.launchd(syncLabel, p.SyncArgs(), true)},
-			{filepath.Join(dir, briefLabel+".plist"), p.launchd(briefLabel, p.BriefArgs(), false)},
+			{filepath.Join(dir, syncLabel+".plist"), p.launchd(syncLabel, p.SyncArgs(), true), false},
+			{filepath.Join(dir, briefLabel+".plist"), p.launchd(briefLabel, p.BriefArgs(), false), false},
 		}, nil
 	case "linux":
 		dir := filepath.Join(home, ".config", "systemd", "user")
 		return []File{
-			{filepath.Join(dir, "willy-sync.service"), p.systemdSync()},
-			{filepath.Join(dir, "willy-brief.service"), p.systemdBrief()},
-			{filepath.Join(dir, "willy-brief.timer"), p.systemdTimer()},
+			{filepath.Join(dir, "willy-sync.service"), p.systemdSync(), false},
+			{filepath.Join(dir, "willy-brief.service"), p.systemdBrief(), false},
+			{filepath.Join(dir, "willy-brief.timer"), p.systemdTimer(), false},
+		}, nil
+	case "windows":
+		dir, err := taskDir()
+		if err != nil {
+			return nil, err
+		}
+		user := winUser()
+		return []File{
+			{filepath.Join(dir, "willy-sync.xml"), p.taskXML(p.SyncArgs(), user, true), true},
+			{filepath.Join(dir, "willy-brief.xml"), p.taskXML(p.BriefArgs(), user, false), true},
 		}, nil
 	default:
-		return nil, nil // Windows uses schtasks commands, not files
+		return nil, nil
 	}
+}
+
+func taskDir() (string, error) {
+	dir, err := os.UserConfigDir() // %AppData% on Windows
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "willy", "tasks"), nil
+}
+
+// winUser is the signed-in account as DOMAIN\name, which ties the tasks to this user only.
+func winUser() string {
+	u := os.Getenv("USERNAME")
+	if d := os.Getenv("USERDOMAIN"); d != "" {
+		u = d + `\` + u
+	}
+	return u
 }
 
 // Commands returns the commands Install runs after writing files.
@@ -106,10 +138,11 @@ func (p Plan) Commands() [][]string {
 			{"systemctl", "--user", "enable", "--now", "willy-brief.timer"},
 		}
 	case "windows":
-		at := fmt.Sprintf("%02d:%02d", p.Hour, p.Minute)
+		dir, _ := taskDir()
 		return [][]string{
-			{"schtasks", "/Create", "/F", "/TN", "willy-sync", "/SC", "ONLOGON", "/TR", quoteWin(p.SyncArgs())},
-			{"schtasks", "/Create", "/F", "/TN", "willy-brief", "/SC", "DAILY", "/ST", at, "/TR", quoteWin(p.BriefArgs())},
+			{"schtasks", "/Create", "/F", "/TN", "willy-sync", "/XML", filepath.Join(dir, "willy-sync.xml")},
+			{"schtasks", "/Create", "/F", "/TN", "willy-brief", "/XML", filepath.Join(dir, "willy-brief.xml")},
+			{"schtasks", "/Run", "/TN", "willy-sync"}, // start syncing now, not only at the next sign-in
 		}
 	}
 	return nil
@@ -124,7 +157,7 @@ func UninstallCommands() [][]string {
 	case "linux":
 		return [][]string{{"systemctl", "--user", "disable", "--now", "willy-brief.timer"}, {"systemctl", "--user", "disable", "--now", "willy-sync.service"}}
 	case "windows":
-		return [][]string{{"schtasks", "/Delete", "/F", "/TN", "willy-brief"}, {"schtasks", "/Delete", "/F", "/TN", "willy-sync"}}
+		return [][]string{{"schtasks", "/End", "/TN", "willy-sync"}, {"schtasks", "/Delete", "/F", "/TN", "willy-brief"}, {"schtasks", "/Delete", "/F", "/TN", "willy-sync"}}
 	}
 	return nil
 }
@@ -142,7 +175,11 @@ func (p Plan) Install() error {
 		if err := os.MkdirAll(filepath.Dir(f.Path), 0o755); err != nil { //nolint:gosec // G301: ~/Library/LaunchAgents and systemd unit dirs are normally 0755
 			return err
 		}
-		if err := os.WriteFile(f.Path, []byte(f.Content), 0o644); err != nil { //nolint:gosec // G306: launchd and systemd expect readable job files; they hold no secrets
+		data := []byte(f.Content)
+		if f.UTF16 {
+			data = utf16LE(f.Content)
+		}
+		if err := os.WriteFile(f.Path, data, 0o644); err != nil { //nolint:gosec // G306: launchd and systemd expect readable job files; they hold no secrets
 			return err
 		}
 	}
@@ -247,6 +284,71 @@ func quoteSystemd(args []string) string {
 		q[i] = a
 	}
 	return strings.Join(q, " ")
+}
+
+// taskXML is a Task Scheduler definition that runs as the signed-in user, without admin rights.
+// StartWhenAvailable runs a brief that was missed while the PC was asleep or off.
+func (p Plan) taskXML(args []string, user string, sync bool) string {
+	esc := html.EscapeString
+	var trigger, limit, restart string
+	if sync {
+		trigger = "    <LogonTrigger>\n      <Enabled>true</Enabled>\n      <UserId>" + esc(user) + "</UserId>\n    </LogonTrigger>\n"
+		limit = "PT0S" // runs for as long as the user is signed in
+		restart = "    <RestartOnFailure>\n      <Interval>PT1M</Interval>\n      <Count>999</Count>\n    </RestartOnFailure>\n"
+	} else {
+		trigger = fmt.Sprintf("    <CalendarTrigger>\n      <StartBoundary>2026-01-01T%02d:%02d:00</StartBoundary>\n      <Enabled>true</Enabled>\n      <ScheduleByDay>\n        <DaysInterval>1</DaysInterval>\n      </ScheduleByDay>\n    </CalendarTrigger>\n", p.Hour, p.Minute)
+		limit = "PT2H"
+	}
+	desc := "willy: write the daily WhatsApp brief"
+	if sync {
+		desc = "willy: keep the local WhatsApp copy in sync (wacli, read-only use)"
+	}
+	return `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>` + esc(desc) + `</Description>
+  </RegistrationInfo>
+  <Triggers>
+` + trigger + `  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>` + esc(user) + `</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <Enabled>true</Enabled>
+    <ExecutionTimeLimit>` + limit + `</ExecutionTimeLimit>
+` + restart + `  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>` + esc(args[0]) + `</Command>
+      <Arguments>` + esc(quoteWin(args[1:])) + `</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+`
+}
+
+// utf16LE encodes s as UTF-16LE with a byte order mark, the encoding schtasks /XML reads reliably.
+func utf16LE(s string) []byte {
+	u := utf16.Encode([]rune(strings.ReplaceAll(s, "\n", "\r\n")))
+	b := make([]byte, 2+2*len(u))
+	b[0], b[1] = 0xFF, 0xFE
+	for i, c := range u {
+		binary.LittleEndian.PutUint16(b[2+2*i:], c)
+	}
+	return b
 }
 
 func quoteWin(args []string) string {

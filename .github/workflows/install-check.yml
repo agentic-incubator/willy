@@ -153,6 +153,16 @@ jobs:
             Windows)
               schtasks //Query //TN willy-brief //V //FO LIST
               schtasks //Query //TN willy-sync //V //FO LIST
+              # Missed briefs catch up after sleep, and the tasks run as this user without admin rights.
+              # shellcheck disable=SC2016 # PowerShell variables, not shell ones
+              powershell -NoProfile -Command '
+                $ErrorActionPreference = "Stop"
+                foreach ($n in "willy-brief", "willy-sync") {
+                  $t = Get-ScheduledTask -TaskName $n
+                  "{0}: StartWhenAvailable={1} RunLevel={2} LogonType={3}" -f $n, $t.Settings.StartWhenAvailable, $t.Principal.RunLevel, $t.Principal.LogonType
+                  if (-not $t.Settings.StartWhenAvailable) { throw "$n does not catch up after sleep" }
+                  if ($t.Principal.RunLevel -ne "Limited") { throw "$n runs with admin rights" }
+                }'
               ;;
             macOS)
               launchctl print "gui/$(id -u)/dev.willy.brief" | head -20
@@ -164,6 +174,9 @@ jobs:
               ;;
           esac
           willy schedule uninstall
+          if [ "$RUNNER_OS" = "Windows" ] && schtasks //Query //TN willy-brief 2>/dev/null; then
+            echo "::error::willy-brief is still scheduled after uninstall"; exit 1
+          fi
 
       - name: willy never asked wacli to send anything
         if: always()
