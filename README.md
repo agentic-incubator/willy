@@ -1,5 +1,9 @@
 # willy
 
+[![CI](https://github.com/agentic-incubator/willy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agentic-incubator/willy/actions/workflows/ci.yml)
+[![Go 1.26+](https://img.shields.io/badge/go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **A daily brief of your WhatsApp, written by Claude.** Every morning willy reads the last 24 hours of your
 1:1 chats, groups, Communities and Channels from a private copy on your own computer, and hands you one
 organized page: what needs you, dates and deadlines, what each group talked about, voice notes as text, and
@@ -76,12 +80,9 @@ willy run --now --dry-run          # try it
 
 ## How it works
 
-```text
-phone ──linked device──> wacli sync (background) ──> local SQLite store
-                                                          │  read-only
-6:00 AM: willy run ── collect (last 24 h, grouped) ── voice notes → whisper.cpp
-                    └─ claude -p (no tools) ── Markdown ── deliver: file · HTML · email · Obsidian · Notion
-```
+<p align="center">
+  <img src="assets/how-it-works.svg" width="880" alt="Your phone stays linked to wacli, which copies WhatsApp to a private store on your computer all day. Every morning at 6 AM willy reads the last 24 hours from that store, read-only, grouped by Community, group, 1:1 chat and Channel, and turns voice notes into text on your computer with whisper.cpp. Claude, with no tools, writes the brief, and willy delivers it as Markdown, HTML, email, Obsidian or Notion. willy never sends anything.">
+</p>
 
 ## Credits
 

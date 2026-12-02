@@ -8,3 +8,6 @@
 *.db-shm
 /briefs/
 .env
+
+# lychee link-check cache
+.lycheecache

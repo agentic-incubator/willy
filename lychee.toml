@@ -1,0 +1,11 @@
+# Link check settings (lychee reads this file automatically; CI runs it on every PR and weekly).
+cache = true
+max_cache_age = "1d"
+max_retries = 3
+timeout = 20
+# 429: rate limited, not broken. 403: some sites refuse automated clients but work in a browser.
+accept = ["200..=299", "403", "429"]
+exclude = [
+  "^https?://localhost",
+  "^https?://127\\.0\\.0\\.1",
+]

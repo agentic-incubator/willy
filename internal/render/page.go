@@ -17,6 +17,6 @@ func Page(md string) (string, error) {
 	err := page.Execute(&buf, struct {
 		Title string
 		Body  template.HTML
-	}{Title(md), template.HTML(HTMLBody(md))}) // HTMLBody escapes all message text
+	}{Title(md), template.HTML(HTMLBody(md))}) //nolint:gosec // G203: HTMLBody escapes all message text
 	return buf.String(), err
 }
