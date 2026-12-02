@@ -36,7 +36,7 @@ brews:
       - name: ffmpeg
       - name: whisper-cpp
     caveats: |
-      Next: open Claude Code and run /willy-setup. It pairs WhatsApp, asks how you want your brief,
+      Next: open Claude Code and run /willy:willy-setup. It pairs WhatsApp, asks how you want your brief,
       and schedules it. Add the skills with:
         /plugin marketplace add agentic-incubator/willy
         /plugin install willy@willy
