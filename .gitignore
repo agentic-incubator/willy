@@ -1,0 +1,10 @@
+/dist/
+/willy
+*.test
+.DS_Store
+# Never commit real WhatsApp data, briefs or credentials.
+*.db
+*.db-wal
+*.db-shm
+/briefs/
+.env
