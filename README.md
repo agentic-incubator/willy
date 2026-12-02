@@ -54,19 +54,17 @@ WhatsApp with a QR code, asks how you want your brief, schedules it, and does a 
 
 ### By hand
 
-With [Homebrew](https://brew.sh), once the first release is out:
+With [Homebrew](https://brew.sh) on a Mac or Linux:
 
 ```sh
 brew install agentic-incubator/tap/willy   # also installs wacli, ffmpeg and whisper.cpp
 ```
 
-Before then, or without Homebrew, build willy with [Go](https://go.dev/dl/) 1.26 or newer and add its
-helpers separately:
-
-```sh
-go install github.com/agentic-incubator/willy/cmd/willy@latest
-brew install openclaw/tap/wacli ffmpeg whisper-cpp   # or see wacli's releases page for Linux
-```
+Without Homebrew, download willy for your computer from the
+[latest release](https://github.com/agentic-incubator/willy/releases/latest) and check it against that
+release's `checksums.txt`, then install [wacli](https://github.com/openclaw/wacli/releases) the same way.
+Or build willy from source with [Go](https://go.dev/dl/) 1.26 or newer:
+`go install github.com/agentic-incubator/willy/cmd/willy@latest`.
 
 Then set it up:
 
