@@ -3,7 +3,7 @@
 //
 //   - macOS: the login keychain, through `security`.
 //   - Linux: the Secret Service (GNOME Keyring, KWallet), through `secret-tool`.
-//   - Windows: environment variables only, for now.
+//   - Windows: the Credential Manager (generic credentials named willy:<name>).
 package secret
 
 import (
@@ -41,6 +41,8 @@ func Get(name string) (string, error) {
 		out, err = exec.Command("security", "find-generic-password", "-s", service, "-a", name, "-w").Output()
 	case "linux":
 		out, err = exec.Command("secret-tool", "lookup", "service", service, "account", name).Output()
+	case "windows":
+		out, err = credRead(service + ":" + name)
 	default:
 		err = errors.New("no keychain support on this system")
 	}
@@ -62,6 +64,8 @@ func Set(name, value string) error {
 		cmd := exec.Command("secret-tool", "store", "--label", "willy "+name, "service", service, "account", name)
 		cmd.Stdin = strings.NewReader(value)
 		return run(cmd)
+	case "windows":
+		return credWrite(service+":"+name, "willy "+name, []byte(value))
 	default:
 		return fmt.Errorf("no keychain support on %s yet: set the %s environment variable instead", runtime.GOOS, EnvName(name))
 	}
@@ -74,6 +78,8 @@ func Delete(name string) error {
 		return run(exec.Command("security", "delete-generic-password", "-s", service, "-a", name))
 	case "linux":
 		return run(exec.Command("secret-tool", "clear", "service", service, "account", name))
+	case "windows":
+		return credDelete(service + ":" + name)
 	default:
 		return nil
 	}

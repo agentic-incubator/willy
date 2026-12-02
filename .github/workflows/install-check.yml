@@ -1,0 +1,199 @@
+# Install check: installs willy the way a person would, on macOS, Linux and Windows, and runs it end to
+# end against a fake wacli (tools/fakewacli) that serves the made-up test fixture. Nothing here touches
+# WhatsApp or Claude.
+#
+# - Pull requests: builds willy from the PR's source.
+# - After each release (called from release.yml), weekly, or by hand: downloads the published release
+#   archives and checks them against checksums.txt, and installs through the Homebrew tap.
+name: Install check
+
+on:
+  pull_request:
+  schedule:
+    - cron: "43 7 * * 1"  # weekly: catches breakage in the published release or the tap
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to check, like v0.1.0 (blank: latest)"
+        required: false
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-check-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    name: Install and run (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM_RELEASE: ${{ github.event_name != 'pull_request' }}
+      VERSION_INPUT: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+
+      - name: Set up paths
+        run: |
+          exe=""; [ "$RUNNER_OS" = "Windows" ] && exe=".exe"
+          bin="$RUNNER_TEMP/bin"; mkdir -p "$bin"
+          case "$RUNNER_OS" in Linux) os=linux ;; macOS) os=darwin ;; Windows) os=windows ;; esac
+          case "$RUNNER_ARCH" in X64) arch=amd64 ;; ARM64) arch=arm64 ;; esac
+          {
+            echo "EXE=$exe"; echo "BIN=$bin"; echo "OS=$os"; echo "ARCH=$arch"
+            echo "WILLY_CONFIG=$RUNNER_TEMP/willy/config.toml"
+            echo "FAKEWACLI_FIXTURE=$GITHUB_WORKSPACE/internal/collect/testdata/day.json"
+            echo "FAKEWACLI_LOG=$RUNNER_TEMP/fakewacli.log"
+          } >> "$GITHUB_ENV"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Build willy from this PR
+        if: env.FROM_RELEASE != 'true'
+        run: go build -o "$BIN/willy$EXE" ./cmd/willy
+
+      - name: Download the release and check its checksum
+        if: env.FROM_RELEASE == 'true'
+        run: |
+          tag="${VERSION_INPUT:-$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)}"
+          v="${tag#v}"; ext="tar.gz"; [ "$OS" = "windows" ] && ext="zip"
+          asset="willy_${v}_${OS}_${ARCH}.${ext}"
+          cd "$RUNNER_TEMP"
+          gh release download "$tag" -R "${{ github.repository }}" -p "$asset" -p checksums.txt --clobber
+          grep " ${asset}\$" checksums.txt > want.txt
+          if command -v sha256sum >/dev/null; then sha256sum -c want.txt; else shasum -a 256 -c want.txt; fi
+          if [ "$ext" = "zip" ]; then unzip -o "$asset" -d unpacked; else mkdir -p unpacked && tar xzf "$asset" -C unpacked; fi
+          cp "unpacked/willy$EXE" "$BIN/"
+          echo "EXPECT_VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: willy runs and reports its version
+        run: |
+          willy version
+          if [ -n "${EXPECT_VERSION:-}" ]; then willy version | grep -Fx "willy $EXPECT_VERSION"; fi
+
+      - name: Settings can be written and read back
+        run: |
+          go build -o "$BIN/fakewacli$EXE" ./tools/fakewacli
+          willy config set wacli.path "$BIN/fakewacli$EXE"
+          willy config set voice.enabled false
+          willy config set brief.formats markdown,html
+          willy config set brief.time 06:30
+          willy config show | tee "$RUNNER_TEMP/config.txt"
+          grep -q '06:30' "$RUNNER_TEMP/config.txt"
+          test -f "$WILLY_CONFIG"
+
+      - name: The setup check script prints valid JSON
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            powershell -NoProfile -ExecutionPolicy Bypass -File scripts/detect.ps1 > "$RUNNER_TEMP/detect.json"
+          else
+            bash scripts/detect.sh > "$RUNNER_TEMP/detect.json"
+          fi
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['os'], d['willy'])" "$RUNNER_TEMP/detect.json"
+
+      - name: Collect a day of (made-up) messages
+        run: |
+          willy collect --now > "$RUNNER_TEMP/bundle.json"
+          python3 - "$RUNNER_TEMP/bundle.json" <<'EOF'
+          import json, sys
+          b = json.load(open(sys.argv[1]))
+          assert b["total_messages"] > 0, b
+          assert b.get("communities") and b.get("direct") and b.get("channels"), sorted(b)
+          print("messages:", b["total_messages"], "chats:", b["active_chats"])
+          EOF
+
+      - name: Secrets can be stored and read back
+        if: runner.os != 'Linux'  # Linux needs a desktop keyring (Secret Service), which runners don't have
+        run: |
+          printf 'not-a-real-password\n' | willy secret set email-password
+          willy config set brief.formats email
+          willy config set email.to someone@example.com
+          willy config set email.smtp_host smtp.example.com
+          willy doctor | tee "$RUNNER_TEMP/doctor.txt" || true
+          grep -E '^ok +email ' "$RUNNER_TEMP/doctor.txt"
+          willy secret delete email-password
+          willy config set brief.formats markdown,html
+
+      - name: willy doctor finds nothing to fix except Claude Code
+        run: |
+          # Runners don't have Claude Code signed in; everything else must be "ok".
+          willy doctor | tee "$RUNNER_TEMP/doctor.txt" || true
+          if grep '^FIX' "$RUNNER_TEMP/doctor.txt" | grep -v 'Claude Code'; then exit 1; fi
+          grep -q '^ok   WhatsApp linked' "$RUNNER_TEMP/doctor.txt"
+
+      - name: Schedule the background jobs, then remove them
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              sudo loginctl enable-linger "$USER"
+              uid=$(id -u)
+              export XDG_RUNTIME_DIR="/run/user/$uid"
+              for _ in $(seq 1 20); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+              ;;
+          esac
+          willy schedule install
+          willy schedule show
+          case "$RUNNER_OS" in
+            Windows)
+              schtasks //Query //TN willy-brief //V //FO LIST
+              schtasks //Query //TN willy-sync //V //FO LIST
+              ;;
+            macOS)
+              launchctl print "gui/$(id -u)/dev.willy.brief" | head -20
+              launchctl print "gui/$(id -u)/dev.willy.sync" | head -20
+              ;;
+            Linux)
+              systemctl --user list-timers willy-brief.timer --no-pager
+              systemctl --user status willy-sync.service --no-pager || true
+              ;;
+          esac
+          willy schedule uninstall
+
+      - name: willy never asked wacli to send anything
+        if: always()
+        run: |
+          cat "$FAKEWACLI_LOG"
+          if grep -Ev '^(--read-only( --json)? |--read-only doctor|(--store [^ ]+ )?sync )' "$FAKEWACLI_LOG"; then
+            echo "::error::willy called wacli without --read-only (see above)"; exit 1
+          fi
+
+  homebrew:
+    name: Homebrew install (${{ matrix.os }})
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Set up Homebrew
+        if: runner.os == 'Linux'
+        run: |
+          NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+      - name: brew install agentic-incubator/tap/willy
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          brew install agentic-incubator/tap/willy
+          brew test agentic-incubator/tap/willy
+          willy version
+          wacli --version
+          command -v ffmpeg whisper-cli
