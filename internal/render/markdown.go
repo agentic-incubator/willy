@@ -7,6 +7,7 @@ package render
 import (
 	"html"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -78,7 +79,7 @@ func Inline(s string) string {
 	var stash []string
 	keep := func(h string) string {
 		stash = append(stash, h)
-		return "\x00" + string(rune('A'+len(stash)-1)) + "\x00"
+		return "\x00" + strconv.Itoa(len(stash)-1) + "\x00"
 	}
 	s = codeRE.ReplaceAllStringFunc(s, func(m string) string {
 		return keep("<code>" + html.EscapeString(codeRE.FindStringSubmatch(m)[1]) + "</code>")
@@ -95,7 +96,7 @@ func Inline(s string) string {
 	s = boldRE.ReplaceAllString(s, "<strong>$1</strong>")
 	s = italicRE.ReplaceAllString(s, "$1<em>$2</em>")
 	for i, h := range stash {
-		s = strings.Replace(s, "\x00"+string(rune('A'+i))+"\x00", h, 1)
+		s = strings.Replace(s, "\x00"+strconv.Itoa(i)+"\x00", h, 1)
 	}
 	return s
 }

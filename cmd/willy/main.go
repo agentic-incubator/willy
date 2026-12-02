@@ -284,9 +284,9 @@ func cmdSecret(args []string) error {
 func readHidden() (string, error) {
 	if runtime.GOOS != "windows" {
 		if err := exec.Command("stty", "-F", "/dev/tty", "-echo").Run(); err == nil {
-			defer exec.Command("stty", "-F", "/dev/tty", "echo").Run()
+			defer func() { _ = exec.Command("stty", "-F", "/dev/tty", "echo").Run() }()
 		} else if err := sttyBSD("-echo"); err == nil {
-			defer sttyBSD("echo")
+			defer func() { _ = sttyBSD("echo") }()
 		}
 	}
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
@@ -395,7 +395,7 @@ func cmdModel(ctx context.Context, args []string) error {
 		return err
 	}
 	if _, err := io.Copy(f, resp.Body); err != nil {
-		f.Close()
+		_ = f.Close()
 		return err
 	}
 	if err := f.Close(); err != nil {

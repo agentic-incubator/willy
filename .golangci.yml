@@ -1,0 +1,28 @@
+version: "2"
+
+linters:
+  default: standard  # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - gosec
+    - misspell
+    - nilerr
+    - revive
+    - unconvert
+    - whitespace
+  settings:
+    gosec:
+      excludes:
+        - G204  # willy runs wacli, claude, ffmpeg and whisper by design; arguments come from config, never from messages
+        - G304  # files are read and written at paths the user configured
+    revive:
+      rules:
+        - name: exported
+          disabled: true  # internal packages; doc comments where they help, not on every name
+  exclusions:
+    presets:
+      - std-error-handling  # unchecked Close/RemoveAll in defers
+formatters:
+  enable:
+    - gofmt
+    - goimports

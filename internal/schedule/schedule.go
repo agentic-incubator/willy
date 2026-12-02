@@ -138,16 +138,16 @@ func (p Plan) Install() error {
 		return err
 	}
 	for _, f := range files {
-		if err := os.MkdirAll(filepath.Dir(f.Path), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(f.Path), 0o755); err != nil { //nolint:gosec // G301: ~/Library/LaunchAgents and systemd unit dirs are normally 0755
 			return err
 		}
-		if err := os.WriteFile(f.Path, []byte(f.Content), 0o644); err != nil {
+		if err := os.WriteFile(f.Path, []byte(f.Content), 0o644); err != nil { //nolint:gosec // G306: launchd and systemd expect readable job files; they hold no secrets
 			return err
 		}
 	}
 	for _, c := range p.Commands() {
 		out, err := exec.Command(c[0], c[1:]...).CombinedOutput()
-		if err != nil && !(len(c) > 1 && c[1] == "bootout") {
+		if err != nil && (len(c) < 2 || c[1] != "bootout") { // bootout fails harmlessly when no job is loaded
 			return fmt.Errorf("%s: %w: %s", strings.Join(c, " "), err, strings.TrimSpace(string(out)))
 		}
 	}

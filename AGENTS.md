@@ -31,7 +31,8 @@ private messages, so these rules come first.
 
 ## Working
 
-- Go 1.26 or newer (the `go` line in go.mod), standard library first; one dependency (`BurntSushi/toml`). `go vet ./... && go test ./...` before
-  every commit, `shellcheck scripts/*.sh` for scripts.
+- Go 1.26 or newer (the `go` line in go.mod), standard library first; one dependency (`BurntSushi/toml`). `go vet ./... && go test ./...` and
+  `golangci-lint run` (config in `.golangci.yml`) before every commit, `shellcheck scripts/*.sh` for scripts.
+  CI also runs actionlint and a lychee link check (`lychee.toml`).
 - Dependencies update through Renovate.
 - Plain language in user-facing text: the audience includes people who have never opened a terminal.
