@@ -10,6 +10,13 @@ builds:
     goos: [darwin, linux, windows]
     goarch: [amd64, arm64]
 
+# release-please writes the release notes and CHANGELOG.md; GoReleaser only adds the files.
+changelog:
+  disable: true
+
+release:
+  mode: keep-existing
+
 archives:
   - formats: [tar.gz]
     format_overrides:

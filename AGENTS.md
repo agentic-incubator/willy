@@ -35,4 +35,8 @@ private messages, so these rules come first.
   `golangci-lint run` (config in `.golangci.yml`) before every commit, `shellcheck scripts/*.sh` for scripts.
   CI also runs actionlint and a lychee link check (`lychee.toml`).
 - Dependencies update through Renovate.
+- PR titles are Conventional Commits (`feat:`, `fix:`, `docs:`, `deps:`, `ci:` …): squash merges turn them
+  into the commits release-please reads. Releases: merge the "chore: release X.Y.Z" PR that release-please
+  keeps open; it tags, writes `CHANGELOG.md`, and GoReleaser publishes the binaries and Homebrew formula.
+  Never tag by hand.
 - Plain language in user-facing text: the audience includes people who have never opened a terminal.
