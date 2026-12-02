@@ -1,0 +1,44 @@
+version: 2
+project_name: willy
+
+builds:
+  - main: ./cmd/willy
+    binary: willy
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{.Version}}"]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+brews:
+  - name: willy
+    repository:
+      owner: agentic-incubator
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/agentic-incubator/willy
+    description: "A daily brief of your WhatsApp, written by Claude. Read-only."
+    license: MIT
+    dependencies:
+      - name: openclaw/tap/wacli
+      - name: ffmpeg
+      - name: whisper-cpp
+    caveats: |
+      Next: open Claude Code and run /willy-setup. It pairs WhatsApp, asks how you want your brief,
+      and schedules it. Add the skills with:
+        /plugin marketplace add agentic-incubator/willy
+        /plugin install willy@willy
+    test: |
+      system "#{bin}/willy", "version"

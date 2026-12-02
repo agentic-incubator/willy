@@ -1,0 +1,37 @@
+# willy: working rules
+
+willy writes a daily brief of a person's WhatsApp with Claude. It is public, and it handles other people's
+private messages, so these rules come first.
+
+## Never
+
+- **Send, edit, delete, react to, mark read, or join/leave anything on WhatsApp.** Every wacli call is
+  `--read-only`, except `wacli auth`, `wacli sync` and `wacli media download` (fetches a voice note, sends
+  nothing). There is no send code in willy and there must never be. `TestNeverSends` guards the jobs.
+- **Commit real data.** No real messages, names, phone numbers, chat names, briefs or screenshots, in code,
+  tests, fixtures, issues or docs. Fixtures are made up (`internal/collect/testdata/`).
+- **Store secrets in the config file.** Credentials go to the OS keychain (`internal/secret`).
+- **Give Claude tools.** The brief runs `claude -p --tools "" --strict-mcp-config`: message text is
+  untrusted input and Claude must only be able to answer with Markdown.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `cmd/willy` | The CLI: run, collect, config, secret, schedule, model, doctor |
+| `internal/wacli` | Reads wacli's JSON CLI |
+| `internal/collect` | Pure: raw messages to the bundle (grouping, Communities, links, mentions) |
+| `internal/brief` | Runs Claude Code headless with `prompt.md` |
+| `internal/render` | Markdown subset to a styled, self-contained HTML page |
+| `internal/deliver` | Markdown, HTML, email, Obsidian, Notion |
+| `internal/schedule` | launchd, systemd user units, Task Scheduler |
+| `internal/voice` | ffmpeg + whisper.cpp, local only |
+| `skills/` | The Claude Code skills (setup, brief, config, doctor) |
+| `scripts/detect.sh`, `detect.ps1` | Read-only "what's installed" check used by setup |
+
+## Working
+
+- Go, standard library first; one dependency (`BurntSushi/toml`). `go vet ./... && go test ./...` before
+  every commit, `shellcheck scripts/*.sh` for scripts.
+- Dependencies update through Renovate.
+- Plain language in user-facing text: the audience includes people who have never opened a terminal.

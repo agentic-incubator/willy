@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}}</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --rule: #e4e2dc;
+    --accent: #0b7a5a; --accent-soft: #e3f2ec; --link: #0a5fa8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --card: #1e1e1c; --ink: #ecebe6; --muted: #a3a29b; --rule: #33332f;
+      --accent: #4cc79a; --accent-soft: #1d332a; --link: #7db8ef;
+    }
+  }
+  html { background: var(--bg); }
+  body {
+    margin: 0 auto; max-width: 720px; padding: 32px 16px 48px; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 28px 28px 20px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h1 + p { color: var(--muted); margin-top: 0; font-size: 14px; }
+  h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+    margin: 28px 0 10px; padding-top: 16px; border-top: 1px solid var(--rule);
+  }
+  h3 { font-size: 17px; margin: 18px 0 6px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  li ul, li ol { margin: 4px 0; }
+  strong { font-weight: 600; }
+  em { color: var(--muted); }
+  a { color: var(--link); text-decoration: none; border-bottom: 1px solid currentColor; overflow-wrap: anywhere; }
+  code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+  h2:first-of-type + ul li { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; list-style: none; margin-left: -22px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 18px; }
+  @media (max-width: 520px) { main { padding: 20px 16px 12px; border-radius: 10px; } h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main>
+{{.Body}}
+</main>
+<footer>Written by Claude from your WhatsApp, on your computer, by willy. Read-only.</footer>
+</body>
+</html>

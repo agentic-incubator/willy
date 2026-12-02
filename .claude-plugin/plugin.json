@@ -1,0 +1,10 @@
+{
+  "name": "willy",
+  "version": "0.1.0",
+  "description": "A daily brief of your WhatsApp chats, groups, Communities and Channels, written by Claude from a local, read-only copy (wacli). Setup walks novices through everything.",
+  "author": { "name": "agentic-incubator" },
+  "homepage": "https://github.com/agentic-incubator/willy",
+  "repository": "https://github.com/agentic-incubator/willy",
+  "license": "MIT",
+  "keywords": ["whatsapp", "daily-brief", "digest", "wacli", "summary"]
+}
