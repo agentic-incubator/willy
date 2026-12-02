@@ -1,5 +1,5 @@
 module github.com/agentic-incubator/willy
 
-go 1.24.7
+go 1.26.0
 
 require github.com/BurntSushi/toml v1.5.0

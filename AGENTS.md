@@ -31,7 +31,7 @@ private messages, so these rules come first.
 
 ## Working
 
-- Go, standard library first; one dependency (`BurntSushi/toml`). `go vet ./... && go test ./...` before
+- Go 1.26 or newer (the `go` line in go.mod), standard library first; one dependency (`BurntSushi/toml`). `go vet ./... && go test ./...` before
   every commit, `shellcheck scripts/*.sh` for scripts.
 - Dependencies update through Renovate.
 - Plain language in user-facing text: the audience includes people who have never opened a terminal.
