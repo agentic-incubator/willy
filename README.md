@@ -25,14 +25,15 @@ every link that was shared. It only ever reads. It never sends a message.
 - **Links shared**, deduplicated, with who shared them where.
 - Delivered as a **Markdown** file (default), a styled **HTML** page, an **email** to yourself,
   an **Obsidian** note, or a **Notion** page. Pick any mix.
-- At **6:00 AM** your time by default. On a Mac or Linux, if your computer was asleep at that time, the
-  brief runs when it wakes, and still covers the 24 hours up to 6:00 AM.
+- At **6:00 AM** your time by default. If your computer was asleep at that time, the brief runs when it
+  wakes, and still covers the 24 hours up to 6:00 AM.
 
 ## Install
 
 You need:
 
-- A Mac with macOS 15 or newer, or Linux. Windows support is in progress.
+- A Mac with macOS 15 or newer, Linux, or Windows 10 or 11. Windows is new: it passes the automatic
+  install checks, but hasn't had much real-world use yet.
 - WhatsApp on your phone.
 - [Claude Code](https://code.claude.com/docs), signed in with your Claude subscription.
 

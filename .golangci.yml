@@ -15,6 +15,7 @@ linters:
       excludes:
         - G204  # willy runs wacli, claude, ffmpeg and whisper by design; arguments come from config, never from messages
         - G304  # files are read and written at paths the user configured
+        - G703  # same, via taint analysis (paths come from config, flags or the environment)
     revive:
       rules:
         - name: exported
