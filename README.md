@@ -58,8 +58,7 @@ WhatsApp with a QR code, asks how you want your brief, schedules it, and does a 
 With [Homebrew](https://brew.sh) on a Mac or Linux:
 
 ```sh
-brew tap openclaw/tap                       # where wacli comes from; Homebrew asks you to add it first
-brew install agentic-incubator/tap/willy   # also installs wacli, ffmpeg and whisper.cpp
+brew install openclaw/tap/wacli agentic-incubator/tap/willy   # also installs ffmpeg and whisper.cpp
 ```
 
 Without Homebrew, download willy for your computer from the
