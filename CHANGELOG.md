@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/agentic-incubator/willy/compare/v0.1.0...v0.2.0) (2026-12-03)
+
+
+### ✨ Features
+
+* Windows support, with an install check on macOS, Linux and Windows ([#8](https://github.com/agentic-incubator/willy/issues/8)) ([c99d550](https://github.com/agentic-incubator/willy/commit/c99d550e849aca971e3637407886e7f0e38f63b1))
+
+
+### 📚 Documentation
+
+* **readme:** Homebrew install is live; add the release download route ([#7](https://github.com/agentic-incubator/willy/issues/7)) ([bd2115e](https://github.com/agentic-incubator/willy/commit/bd2115e798d1e5db5fdd804fe8e7757f1ff1e035))
+
 ## 0.1.0 (2026-12-02)
 
 
