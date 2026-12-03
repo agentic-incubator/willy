@@ -50,15 +50,16 @@ Pick the route from the detection report. Every download is checked against the 
 | Situation | wacli | ffmpeg and whisper.cpp |
 |---|---|---|
 | `steward` present | Add `"github:openclaw/wacli" = "latest"` to the steward's mise config, then `steward config sync --apply` | Same, through the steward |
-| macOS 15+, Homebrew present | `brew install openclaw/tap/wacli` (or `brew install agentic-incubator/tap/willy`, which brings everything) | `brew install ffmpeg whisper-cpp` |
+| macOS 15+, Homebrew present | `brew install openclaw/tap/wacli` (or `brew tap openclaw/tap` then `brew install agentic-incubator/tap/willy`, which brings everything) | `brew install ffmpeg whisper-cpp` |
 | macOS 15+, no Homebrew | Offer to install Homebrew first (it asks for the Mac password). If they decline, download `wacli_<v>_darwin_<arch>.tar.gz` into `~/.local/bin` | Homebrew needed; otherwise skip voice notes |
 | macOS 14 or older | Release binaries need macOS 15. Suggest updating macOS, or build from source (Xcode Command Line Tools + Go 1.27) | Homebrew |
 | Linux, glibc 2.34+ | `wacli_<v>_linux_<arch>.tar.gz` into `~/.local/bin` (or Homebrew if they use it) | Package manager: `apt install ffmpeg`, `dnf install ffmpeg`, `zypper install ffmpeg`; whisper.cpp from Homebrew or a source build |
 | Linux, older glibc or musl | Build from source (build tools + Go 1.27, `CGO_ENABLED=1`, tag `sqlite_fts5`) | As above |
 | Windows x64 | `wacli_<v>_windows_amd64.zip` into `%LOCALAPPDATA%\Programs\wacli`, added to the user PATH | ffmpeg and whisper.cpp release zips, same folder |
 
-**willy itself** (the `willy` program the jobs run): with Homebrew, `brew install agentic-incubator/tap/willy`
-covers willy, wacli, ffmpeg and whisper.cpp in one step, so prefer it. Without Homebrew, download
+**willy itself** (the `willy` program the jobs run): with Homebrew, `brew tap openclaw/tap` then
+`brew install agentic-incubator/tap/willy` covers willy, wacli, ffmpeg and whisper.cpp, so prefer it. (Homebrew
+won't fetch wacli from the openclaw tap as a dependency until that tap is added.) Without Homebrew, download
 `willy_<v>_<os>_<arch>` from https://github.com/agentic-incubator/willy/releases into the same folder as wacli
 and check it against that release's `checksums.txt`. On a steward machine, add
 `"github:agentic-incubator/willy" = "latest"` to the steward's mise config.
