@@ -1,5 +1,7 @@
 # willy
 
+[![The illustrated explainer: why willy exists, what it does, how it works, the warnings, and how to install it](assets/explainer-badge.svg)](https://agentic-incubator.github.io/willy/)
+
 [![CI](https://github.com/agentic-incubator/willy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agentic-incubator/willy/actions/workflows/ci.yml)
 [![Go 1.26+](https://img.shields.io/badge/go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)

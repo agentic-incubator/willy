@@ -87,5 +87,5 @@ jobs:
           args: >-
             --no-progress --include-fragments
             --exclude-path internal/collect/testdata
-            './**/*.md' 'internal/**/*.html'
+            './**/*.md' 'internal/**/*.html' 'docs/**/*.html'
           fail: true
