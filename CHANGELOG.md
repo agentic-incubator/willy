@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/agentic-incubator/willy/compare/v0.2.1...v0.2.2) (2026-12-04)
+
+
+### 📚 Documentation
+
+* add the illustrated explainer page ([#14](https://github.com/agentic-incubator/willy/issues/14)) ([78d21df](https://github.com/agentic-incubator/willy/commit/78d21df51a3c4aff27369a6a05c4f26eb80bfdbd))
+
 ## [0.2.1](https://github.com/agentic-incubator/willy/compare/v0.2.0...v0.2.1) (2026-12-03)
 
 
