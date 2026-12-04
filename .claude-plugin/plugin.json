@@ -1,6 +1,6 @@
 {
   "name": "willy",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A daily brief of your WhatsApp chats, groups, Communities and Channels, written by Claude from a local, read-only copy (wacli). Setup walks novices through everything.",
   "author": {
     "name": "agentic-incubator"
