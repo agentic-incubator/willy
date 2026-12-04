@@ -8,6 +8,9 @@ accept = ["200..=299", "403", "429"]
 exclude = [
   # release-please's CHANGELOG links compare/vA...vB before tag vB exists, so they 404 until the release.
   "^https://github\\.com/agentic-incubator/willy/compare/",
+  # The explainer in docs/ is published by GitHub Pages. Its address answers 404 until Pages is switched on
+  # for the repository (and always does on a fork), so a PR must not fail on it.
+  "^https://agentic-incubator\\.github\\.io/willy/",
   "^https?://localhost",
   "^https?://127\\.0\\.0\\.1",
 ]

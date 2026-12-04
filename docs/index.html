@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>willy: the story of your daily WhatsApp brief</title>
+<meta name="description" content="An illustrated explainer. Why a day of WhatsApp groups is too much to read, what willy hands you instead, how it works, what to know before you start, and how to install it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="willy: the story of your daily WhatsApp brief">
+<meta property="og:description" content="Too many groups, too many messages. willy reads the last 24 hours and hands you one page. It only ever reads.">
+<meta property="og:image" content="https://agentic-incubator.github.io/willy/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#241468">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23241468'/%3E%3Cpath d='M17 26Q32 4 47 26Z' fill='%2327357E' stroke='%231D1238' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='20' y='25' width='24' height='26' rx='7' fill='%23FFE873' stroke='%231D1238' stroke-width='3'/%3E%3Ccircle cx='27' cy='36' r='2.4' fill='%231D1238'/%3E%3Ccircle cx='37' cy='36' r='2.4' fill='%231D1238'/%3E%3Cpath d='M27 42Q32 47 37 42' fill='none' stroke='%231D1238' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/nunito-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#install">Skip the story and go to install</a>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="willy, back to the top">
+    <svg viewBox="12 4 40 50" aria-hidden="true"><path d="M17 26Q32 4 47 26Z" fill="#27357E" stroke="#1D1238" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="25" width="24" height="26" rx="7" fill="#FFE873" stroke="#1D1238" stroke-width="3"/><circle cx="27" cy="36" r="2.4" fill="#1D1238"/><circle cx="37" cy="36" r="2.4" fill="#1D1238"/><path d="M27 42Q32 47 37 42" fill="none" stroke="#1D1238" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>willy</span>
+  </a>
+  <nav aria-label="On this page">
+    <a href="#why">Why</a>
+    <a href="#what">What</a>
+    <a href="#how">How</a>
+    <a href="#warnings">Warnings</a>
+    <a class="nav-cta" href="#install">Install</a>
+  </nav>
+  <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="true" title="Turn the animation on or off">
+    <span class="mt-dot" aria-hidden="true"></span><span class="mt-label">Motion on</span>
+  </button>
+  <div class="progress" aria-hidden="true"><i></i></div>
+</header>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="g-glass" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#FFFDF0"/>
+      <stop offset=".55" stop-color="#FFE873"/>
+      <stop offset="1" stop-color="#FFC63A"/>
+    </radialGradient>
+    <radialGradient id="g-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFF3A6" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#FFD23F" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#FFD23F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-beam" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE873" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFE873" stop-opacity=".08"/>
+    </linearGradient>
+    <pattern id="p-dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <circle cx="2.5" cy="2.5" r="1.7" fill="#1D1238" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <!-- Jot: the small one who wants to answer everybody -->
+  <symbol id="jot" viewBox="0 0 200 250">
+    <ellipse cx="100" cy="241" rx="58" ry="7" fill="#0b0620" opacity=".28"/>
+    <g class="jot-legs">
+      <g class="leg leg-a">
+        <path d="M84 192L80 224" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M84 192L80 224" fill="none" stroke="#24B3C9" stroke-width="7" stroke-linecap="round"/>
+        <path class="k" d="M54 240C54 226 65 219 78 219L87 219C91 219 93 221 93 225L93 240Z" fill="#FFD23F"/>
+      </g>
+      <g class="leg leg-b">
+        <path d="M116 192L120 224" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M116 192L120 224" fill="none" stroke="#24B3C9" stroke-width="7" stroke-linecap="round"/>
+        <path class="k" d="M146 240C146 226 135 219 122 219L113 219C109 219 107 221 107 225L107 240Z" fill="#FFD23F"/>
+      </g>
+    </g>
+    <g class="jot-body">
+      <!-- far arm -->
+      <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+      <!-- scarf tail -->
+      <path class="k jot-tail" d="M52 154C32 154 14 164 4 184L22 192C28 178 40 170 58 170Z" fill="#FFD23F"/>
+      <!-- antennae -->
+      <g class="jot-ant jot-ant-a">
+        <path class="k" d="M84 56C80 38 70 24 56 17" fill="none"/>
+        <circle class="k" cx="54" cy="15" r="11" fill="#FFD23F"/>
+      </g>
+      <g class="jot-ant jot-ant-b">
+        <path class="k" d="M116 56C120 38 130 24 144 17" fill="none"/>
+        <circle class="k" cx="146" cy="15" r="11" fill="#FFD23F"/>
+      </g>
+      <!-- body -->
+      <path class="k" d="M100 46C146 46 170 90 170 134C170 176 142 200 100 200C58 200 30 176 30 134C30 90 54 46 100 46Z" fill="#53D8E8"/>
+      <path d="M150 74C166 100 170 150 150 182C140 194 124 199 108 200C150 190 160 120 150 74Z" fill="#24B3C9" opacity=".75"/>
+      <ellipse cx="96" cy="180" rx="30" ry="13" fill="#C4F5F8" opacity=".85"/>
+      <!-- scarf -->
+      <path class="k" d="M33 144Q100 172 167 144L169 159Q100 190 31 159Z" fill="#FFD23F"/>
+      <path d="M60 163Q100 176 140 163" fill="none" stroke="#F5A524" stroke-width="4" stroke-linecap="round"/>
+      <!-- face -->
+      <ellipse cx="60" cy="126" rx="10" ry="6" fill="#FF8FB0" opacity=".75"/>
+      <ellipse cx="140" cy="126" rx="10" ry="6" fill="#FF8FB0" opacity=".75"/>
+      <g class="eyes">
+        <ellipse class="k" stroke-width="5" cx="80" cy="98" rx="17" ry="21" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="120" cy="98" rx="17" ry="21" fill="#fff"/>
+        <g class="jot-pupils">
+          <circle cx="85" cy="101" r="8.5" fill="var(--ink)"/>
+          <circle cx="117" cy="101" r="8.5" fill="var(--ink)"/>
+          <circle cx="88" cy="97" r="3" fill="#fff"/>
+          <circle cx="120" cy="97" r="3" fill="#fff"/>
+        </g>
+      </g>
+      <g class="jot-smile">
+        <path class="k" stroke-width="5" d="M82 124Q100 130 118 124Q112 146 100 146Q88 146 82 124Z" fill="#5B1A3B"/>
+        <path d="M92 139Q100 133 108 139Q104 144 100 144Q96 144 92 139Z" fill="#FF7A9A"/>
+      </g>
+      <g class="jot-fret">
+        <path class="k" stroke-width="5" d="M82 134q4.5 -8 9 0t9 0t9 0t9 0" fill="none"/>
+        <path d="M150 62q7 10 0 16q-7 -6 0 -16Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3"/>
+      </g>
+      <!-- waving arm -->
+      <g class="jot-wave">
+        <path d="M40 130C22 122 12 102 14 84" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M40 130C22 122 12 102 14 84" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+        <circle class="k" stroke-width="5" cx="14" cy="80" r="10" fill="#53D8E8"/>
+      </g>
+      <!-- letter bag -->
+      <rect class="k" x="154" y="176" width="40" height="30" rx="7" fill="#FFF1D0"/>
+      <path class="k" stroke-width="5" d="M156 182L174 196L192 182" fill="none"/>
+      <circle class="k" stroke-width="5" cx="180" cy="178" r="9" fill="#53D8E8"/>
+    </g>
+  </symbol>
+
+  <!-- Moxie: the big one who has had enough -->
+  <symbol id="moxie" viewBox="0 0 260 280">
+    <ellipse cx="130" cy="271" rx="92" ry="8" fill="#0b0620" opacity=".28"/>
+    <path class="k" d="M202 214q30 6 34 -20q-14 10 -30 2Z" fill="#8E6BE8"/>
+    <g class="leg leg-a">
+      <path d="M100 232L98 252" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+      <path d="M100 232L98 252" fill="none" stroke="#8E6BE8" stroke-width="19" stroke-linecap="round"/>
+      <path class="k" d="M62 270C62 254 74 246 90 246L108 246C113 246 116 249 116 254L116 270Z" fill="#3A2466"/>
+    </g>
+    <g class="leg leg-b">
+      <path d="M160 232L162 252" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+      <path d="M160 232L162 252" fill="none" stroke="#8E6BE8" stroke-width="19" stroke-linecap="round"/>
+      <path class="k" d="M198 270C198 254 186 246 170 246L152 246C147 246 144 249 144 254L144 270Z" fill="#3A2466"/>
+    </g>
+    <g class="mox-body">
+      <!-- horns -->
+      <path class="k" d="M86 54C70 46 60 28 66 10C76 22 92 30 104 40Z" fill="#FFF1D0"/>
+      <path class="k" d="M174 54C190 46 200 28 194 10C184 22 168 30 156 40Z" fill="#FFF1D0"/>
+      <!-- tuft -->
+      <path class="k" d="M108 44L116 14L127 32L134 6L143 32L154 16L154 44Z" fill="#5EE6B5"/>
+      <!-- body -->
+      <path class="k" d="M58 98C58 52 94 34 130 34C166 34 202 52 202 98L208 188C210 226 178 242 130 242C82 242 50 226 52 188Z" fill="#B79CFF"/>
+      <path d="M186 60C200 74 202 98 204 120L208 188C209 218 190 234 160 240C196 222 196 190 194 150C192 110 196 84 186 60Z" fill="#8E6BE8" opacity=".7"/>
+      <ellipse cx="126" cy="178" rx="50" ry="40" fill="#E0D4FF" opacity=".9"/>
+      <!-- belt -->
+      <path class="k" d="M53 196Q130 216 207 196L208 212Q130 234 52 212Z" fill="#3A2466"/>
+      <rect class="k" stroke-width="5" x="117" y="206" width="26" height="20" rx="5" fill="#FFD23F"/>
+      <!-- face -->
+      <g class="eyes">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="19" ry="17" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="19" ry="17" fill="#fff"/>
+        <circle cx="109" cy="108" r="7.5" fill="var(--ink)"/>
+        <circle cx="151" cy="108" r="7.5" fill="var(--ink)"/>
+        <path class="k" stroke-width="5" d="M85 102A19 17 0 0 1 123 102Z" fill="#8E6BE8"/>
+        <path class="k" stroke-width="5" d="M137 102A19 17 0 0 1 175 102Z" fill="#8E6BE8"/>
+      </g>
+      <g class="mox-grump">
+        <path class="k" stroke-width="8" d="M82 76L124 86" fill="none"/>
+        <path class="k" stroke-width="8" d="M138 84L180 70" fill="none"/>
+        <path class="k" d="M106 146Q130 136 158 142" fill="none"/>
+        <path class="k" stroke-width="4" d="M144 141L149 130L154 141Z" fill="#fff"/>
+      </g>
+      <g class="mox-smile">
+        <path class="k" stroke-width="8" d="M84 78L122 74" fill="none"/>
+        <path class="k" stroke-width="8" d="M138 74L176 78" fill="none"/>
+        <path class="k" d="M104 138Q130 160 158 136" fill="none"/>
+        <path class="k" stroke-width="4" d="M142 144L147 134L152 141Z" fill="#fff"/>
+      </g>
+      <!-- arms -->
+      <g class="mox-arm-a">
+        <path d="M60 118C30 126 22 158 34 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M60 118C30 126 22 158 34 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="36" cy="190" r="21" fill="#B79CFF"/>
+        <path d="M26 184v10M36 182v12M46 184v10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <g class="mox-arm-b">
+        <path d="M200 118C232 128 238 160 224 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M200 118C232 128 238 160 224 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="222" cy="190" r="21" fill="#B79CFF"/>
+        <path d="M212 184v10M222 182v12M232 184v10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- Willy: the walking lighthouse -->
+  <symbol id="willy" viewBox="0 0 300 500">
+    <ellipse cx="150" cy="491" rx="104" ry="9" fill="#0b0620" opacity=".28"/>
+    <circle class="willy-halo" cx="150" cy="106" r="150" fill="url(#g-halo)"/>
+    <g class="leg leg-a">
+      <path d="M120 432L116 466" fill="none" stroke="var(--ink)" stroke-width="26" stroke-linecap="round"/>
+      <path d="M120 432L116 466" fill="none" stroke="#FFF4D6" stroke-width="15" stroke-linecap="round"/>
+      <path class="k" d="M78 490C78 472 92 463 108 463L128 463C133 463 136 466 136 471L136 490Z" fill="#27357E"/>
+    </g>
+    <g class="leg leg-b">
+      <path d="M180 432L184 466" fill="none" stroke="var(--ink)" stroke-width="26" stroke-linecap="round"/>
+      <path d="M180 432L184 466" fill="none" stroke="#FFF4D6" stroke-width="15" stroke-linecap="round"/>
+      <path class="k" d="M222 490C222 472 208 463 192 463L172 463C167 463 164 466 164 471L164 490Z" fill="#27357E"/>
+    </g>
+    <g class="willy-body">
+      <!-- far arm, holding the page -->
+      <g class="willy-arm-b">
+        <path d="M202 252C232 262 246 286 240 312" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/>
+        <path d="M202 252C232 262 246 286 240 312" fill="none" stroke="#FFF4D6" stroke-width="12" stroke-linecap="round"/>
+        <g class="willy-page">
+          <rect class="k" stroke-width="5" x="222" y="296" width="52" height="66" rx="5" fill="#FFF6E0" transform="rotate(8 248 329)"/>
+          <path d="M234 312h26M233 324h28M232 336h20M231 348h26" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".55" transform="rotate(8 248 329)"/>
+        </g>
+        <circle class="k" cx="240" cy="316" r="14" fill="#FFF4D6"/>
+      </g>
+      <!-- tower -->
+      <path class="k" d="M108 168L192 168L214 426Q215 438 203 438L97 438Q85 438 86 426Z" fill="#FFF4D6"/>
+      <path d="M103 228L197 228L201.3 278L98.7 278Z" fill="#17B5B0"/>
+      <path d="M93.5 338L206.5 338L210.8 388L89.2 388Z" fill="#17B5B0"/>
+      <path d="M176 168L192 168L214 426Q215 438 203 438L180 438Q196 430 194 400Z" fill="#1D1238" opacity=".13"/>
+      <path class="k" d="M108 168L192 168L214 426Q215 438 203 438L97 438Q85 438 86 426Z" fill="none"/>
+      <circle class="k" stroke-width="5" cx="150" cy="308" r="17" fill="#8FE3F7"/>
+      <path d="M150 291v34M133 308h34" stroke="var(--ink)" stroke-width="4"/>
+      <path class="k" stroke-width="5" d="M134 438v-28a16 16 0 0 1 32 0v28" fill="#27357E"/>
+      <circle cx="159" cy="420" r="3" fill="#FFD23F"/>
+      <!-- lantern (his face) -->
+      <rect class="k" x="108" y="60" width="84" height="100" rx="22" fill="url(#g-glass)"/>
+      <ellipse cx="126" cy="122" rx="8" ry="5" fill="#FF9E7A" opacity=".7"/>
+      <ellipse cx="174" cy="122" rx="8" ry="5" fill="#FF9E7A" opacity=".7"/>
+      <g class="eyes">
+        <circle cx="132" cy="106" r="7" fill="var(--ink)"/>
+        <circle cx="168" cy="106" r="7" fill="var(--ink)"/>
+        <circle cx="134.5" cy="103.5" r="2.3" fill="#fff"/>
+        <circle cx="170.5" cy="103.5" r="2.3" fill="#fff"/>
+      </g>
+      <path class="k" stroke-width="5" d="M134 124Q150 140 166 124" fill="none"/>
+      <!-- gallery deck and rail -->
+      <path d="M96 142H204M98 142v16M124 142v16M150 142v16M176 142v16M202 142v16" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+      <rect class="k" x="86" y="156" width="128" height="18" rx="7" fill="#27357E"/>
+      <!-- roof -->
+      <path class="k" d="M150 34v-16" fill="none"/>
+      <circle class="k" stroke-width="5" cx="150" cy="14" r="8" fill="#FFD23F"/>
+      <path class="k" d="M98 66Q150 0 202 66Z" fill="#27357E"/>
+      <path d="M178 40Q192 52 198 64L186 64Q184 50 178 40Z" fill="#1D1238" opacity=".25"/>
+      <rect class="k" x="94" y="58" width="112" height="13" rx="6.5" fill="#3D50B0"/>
+      <!-- near arm, waving -->
+      <g class="willy-arm-a">
+        <path d="M98 252C68 244 52 218 54 190" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/>
+        <path d="M98 252C68 244 52 218 54 190" fill="none" stroke="#FFF4D6" stroke-width="12" stroke-linecap="round"/>
+        <circle class="k" cx="54" cy="184" r="14" fill="#FFF4D6"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- Pinglings: every one of them is a message -->
+  <symbol id="ping-base" viewBox="0 0 120 150">
+    <ellipse cx="60" cy="144" rx="34" ry="5" fill="#0b0620" opacity=".25"/>
+    <g class="leg leg-a">
+      <path d="M50 112L47 132" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M50 112L47 132" fill="none" stroke="#3A2466" stroke-width="4" stroke-linecap="round"/>
+      <ellipse class="k" stroke-width="4" cx="43" cy="138" rx="11" ry="7" fill="#FFF1D0"/>
+    </g>
+    <g class="leg leg-b">
+      <path d="M70 112L73 132" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M70 112L73 132" fill="none" stroke="#3A2466" stroke-width="4" stroke-linecap="round"/>
+      <ellipse class="k" stroke-width="4" cx="77" cy="138" rx="11" ry="7" fill="#FFF1D0"/>
+    </g>
+    <g class="ping-arm ping-arm-a">
+      <path d="M46 98C30 98 18 90 12 78" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M46 98C30 98 18 90 12 78" fill="none" stroke="#3A2466" stroke-width="4" stroke-linecap="round"/>
+      <circle class="k" stroke-width="4" cx="11" cy="75" r="7" fill="#FFF1D0"/>
+    </g>
+    <g class="ping-arm ping-arm-b">
+      <path d="M74 98C90 98 102 90 108 78" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>
+      <path d="M74 98C90 98 102 90 108 78" fill="none" stroke="#3A2466" stroke-width="4" stroke-linecap="round"/>
+      <circle class="k" stroke-width="4" cx="109" cy="75" r="7" fill="#FFF1D0"/>
+    </g>
+    <ellipse class="k" stroke-width="5" cx="60" cy="100" rx="18" ry="19" fill="#3A2466"/>
+    <!-- speech-bubble head -->
+    <path class="k" stroke-width="5" d="M36 6H84Q106 6 106 28V48Q106 70 84 70H66L54 86L50 70H36Q14 70 14 48V28Q14 6 36 6Z" style="fill:var(--skin,#FF4D5E)"/>
+    <path d="M90 10Q104 14 103 30V48Q103 64 88 68Q98 60 97 46V28Q97 16 90 10Z" fill="#1D1238" opacity=".18"/>
+    <path d="M26 20Q28 13 38 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  </symbol>
+
+  <symbol id="ping-shout" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <circle class="k" stroke-width="4" cx="44" cy="35" r="10" fill="#fff"/>
+    <circle class="k" stroke-width="4" cx="76" cy="35" r="10" fill="#fff"/>
+    <circle cx="46" cy="37" r="4.5" fill="var(--ink)"/>
+    <circle cx="74" cy="37" r="4.5" fill="var(--ink)"/>
+    <path d="M30 20L53 28M90 20L67 28" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+    <path class="k" stroke-width="4" d="M46 52Q60 46 74 52Q70 64 60 64Q50 64 46 52Z" fill="#5B1A3B"/>
+  </symbol>
+
+  <symbol id="ping-dots" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <circle class="dot dot-1" cx="38" cy="38" r="7.5" fill="var(--ink)"/>
+    <circle class="dot dot-2" cx="60" cy="38" r="7.5" fill="var(--ink)"/>
+    <circle class="dot dot-3" cx="82" cy="38" r="7.5" fill="var(--ink)"/>
+  </symbol>
+
+  <symbol id="ping-voice" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <path d="M27 26L43 38L27 50Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M54 32v12M63 24v28M72 30v16M81 22v32M90 33v10" fill="none" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="ping-at" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <circle cx="60" cy="38" r="9" fill="none" stroke="var(--ink)" stroke-width="6"/>
+    <path d="M69 30V42Q69 49 76 48Q84 46 83 34Q80 15 60 15Q38 15 37 38Q38 61 60 61Q70 61 76 57" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="ping-bang" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <path d="M46 16L44 42M74 16L76 42" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="43" cy="57" r="6" fill="var(--ink)"/>
+    <circle cx="77" cy="57" r="6" fill="var(--ink)"/>
+  </symbol>
+
+  <symbol id="ping-link" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <g fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" transform="rotate(-28 60 38)">
+      <rect x="28" y="28" width="38" height="20" rx="10"/>
+      <rect x="54" y="28" width="38" height="20" rx="10"/>
+    </g>
+  </symbol>
+
+  <symbol id="ping-calm" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <circle cx="44" cy="34" r="5.5" fill="var(--ink)"/>
+    <circle cx="76" cy="34" r="5.5" fill="var(--ink)"/>
+    <path d="M48 48Q60 58 72 48" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="ping-sleep" viewBox="0 0 120 150">
+    <use href="#ping-base"/>
+    <path d="M36 34Q44 41 52 34M68 34Q76 41 84 34" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="60" cy="52" rx="5" ry="4" fill="var(--ink)"/>
+  </symbol>
+
+
+  <!-- title-card ground: two tiles that repeat seamlessly every 1200 units -->
+  <g id="ground-far">
+    <path class="gr gr-far" d="M0 130C120 160 260 150 400 110S700 70 850 120S1080 100 1200 130H1203V200H0Z"/>
+    <path class="gr-ink" d="M0 130C120 160 260 150 400 110S700 70 850 120S1080 100 1200 130"/>
+    <path class="gr-ink" d="M400 112V62"/>
+    <circle class="k gr-tree" cx="400" cy="44" r="23"/>
+    <path d="M388 40q6 -10 16 -10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <path class="gr-ink" d="M1010 108V74"/>
+    <circle class="k gr-tree gr-tree-b" cx="1010" cy="60" r="17"/>
+    <svg x="596" y="24" width="48" height="60" viewBox="0 0 120 150" style="--skin:#FF9EBB;--arm:armwave"><use href="#ping-calm"/></svg>
+    <svg x="1118" y="56" width="42" height="52" viewBox="0 0 120 150" style="--skin:#FFC9A3;--arm:armwave;--d:-.2s"><use href="#ping-calm"/></svg>
+  </g>
+  <g id="ground-near">
+    <path class="gr gr-near" d="M0 62C100 70 250 68 400 60S700 54 850 62S1100 56 1200 62H1203V200H0Z"/>
+    <path class="gr-ink" d="M0 62C100 70 250 68 400 60S700 54 850 62S1100 56 1200 62"/>
+    <path class="gr-ink gr-tuft" d="M150 104q8 -16 14 0q6 -18 14 0M640 122q8 -16 14 0q6 -18 14 0M980 98q8 -16 14 0q6 -18 14 0"/>
+    <ellipse class="gr-stone" cx="330" cy="128" rx="26" ry="9"/>
+    <ellipse class="gr-stone" cx="820" cy="150" rx="34" ry="10"/>
+    <ellipse class="gr-stone" cx="1120" cy="118" rx="18" ry="7"/>
+  </g>
+
+  <!-- small props -->
+  <symbol id="spark" viewBox="0 0 40 40">
+    <path d="M20 2Q22 16 38 20Q22 24 20 38Q18 24 2 20Q18 16 20 2Z" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<main>
+
+<!-- ───────────── Title card ───────────── -->
+<section class="title-card" id="top" data-world="0">
+  <div class="tc-sky" aria-hidden="true"></div>
+  <div class="starfield par" data-speed="-0.12" aria-hidden="true"></div>
+  <div class="tc-decor" aria-hidden="true">
+    <svg class="tc-planet tc-planet-a par" data-speed="-0.3" viewBox="0 0 260 180">
+      <g transform="rotate(-18 130 90)">
+        <path d="M14 90A116 26 0 0 1 246 90" fill="none" stroke="var(--ink)" stroke-width="17" stroke-linecap="round"/>
+        <path class="pl-ring" d="M14 90A116 26 0 0 1 246 90" fill="none" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <circle class="k pl-a" cx="130" cy="90" r="58"/>
+      <path d="M150 36A58 58 0 0 1 150 144A66 66 0 0 0 150 36Z" fill="url(#p-dots)"/>
+      <path d="M150 36A58 58 0 0 1 150 144A66 66 0 0 0 150 36Z" fill="#1D1238" opacity=".18"/>
+      <path d="M92 66Q104 50 124 46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+      <g transform="rotate(-18 130 90)">
+        <path d="M14 90A116 26 0 0 0 246 90" fill="none" stroke="var(--ink)" stroke-width="17" stroke-linecap="round"/>
+        <path class="pl-ring" d="M14 90A116 26 0 0 0 246 90" fill="none" stroke-width="8" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <svg class="tc-planet tc-planet-b par" data-speed="-0.2" viewBox="0 0 120 120">
+      <circle class="k pl-b" cx="60" cy="60" r="50"/>
+      <circle cx="42" cy="46" r="11" fill="#1D1238" opacity=".16"/>
+      <circle cx="74" cy="72" r="15" fill="#1D1238" opacity=".16"/>
+      <circle cx="78" cy="36" r="6" fill="#1D1238" opacity=".16"/>
+      <path d="M78 14A50 50 0 0 1 78 106A58 58 0 0 0 78 14Z" fill="#1D1238" opacity=".2"/>
+    </svg>
+    <svg class="tc-planet tc-planet-c par" data-speed="-0.42" viewBox="0 0 120 120">
+      <circle class="k pl-c" cx="60" cy="60" r="46"/>
+      <path d="M17 44Q60 58 103 44M14 64Q60 80 106 64M22 84Q60 96 98 84" fill="none" stroke="#1D1238" stroke-width="7" opacity=".22" stroke-linecap="round"/>
+    </svg>
+    <svg class="twinkle tw-1 par" data-speed="-0.5" viewBox="0 0 40 40"><use href="#spark"/></svg>
+    <svg class="twinkle tw-2 par" data-speed="-0.26" viewBox="0 0 40 40"><use href="#spark"/></svg>
+    <svg class="twinkle tw-3 par" data-speed="-0.4" viewBox="0 0 40 40"><use href="#spark"/></svg>
+    <svg class="twinkle tw-4 par" data-speed="-0.18" viewBox="0 0 40 40"><use href="#spark"/></svg>
+  </div>
+
+  <div class="tc-lockup par" data-speed="0.22">
+    <p class="tc-kicker">An illustrated explainer</p>
+    <h1 class="tc-title" aria-label="willy">
+      <span aria-hidden="true">w</span><span aria-hidden="true">i</span><span aria-hidden="true">l</span><span aria-hidden="true">l</span><span aria-hidden="true">y</span>
+    </h1>
+    <p class="tc-sub">A daily brief of your WhatsApp, written by Claude.</p>
+    <p class="tc-ep"><span>in</span> &ldquo;The Very Many Messages&rdquo;</p>
+  </div>
+
+  <div class="tc-ground tc-ground-far" aria-hidden="true">
+    <svg viewBox="0 0 6000 200" preserveAspectRatio="xMinYMax meet">
+      <use href="#ground-far" x="0"/><use href="#ground-far" x="1200"/><use href="#ground-far" x="2400"/><use href="#ground-far" x="3600"/><use href="#ground-far" x="4800"/>
+    </svg>
+  </div>
+  <div class="tc-ground tc-ground-near" aria-hidden="true">
+    <svg viewBox="0 0 6000 200" preserveAspectRatio="xMinYMax meet">
+      <use href="#ground-near" x="0"/><use href="#ground-near" x="1200"/><use href="#ground-near" x="2400"/><use href="#ground-near" x="3600"/><use href="#ground-near" x="4800"/>
+    </svg>
+  </div>
+  <div class="tc-duo" aria-hidden="true">
+    <svg class="actor a-moxie is-walking" viewBox="0 0 260 280" style="--pace:.56s"><use href="#moxie"/></svg>
+    <svg class="actor a-jot is-walking is-waving" viewBox="0 0 200 250" style="--pace:.4s"><use href="#jot"/></svg>
+  </div>
+
+  <a class="scroll-cue" href="#why"><span>Scroll to start the story</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
+
+<!-- ───────────── The story: why, then what ───────────── -->
+<section class="story" id="why" aria-label="The story: why you need willy, and what it does">
+  <div class="stage" id="stage" data-step="0" aria-hidden="true">
+    <div class="sky sky-dusk"></div>
+    <div class="sky sky-storm"></div>
+    <div class="sky sky-dawn"></div>
+    <div class="sky sky-day"></div>
+    <div class="starfield stage-stars"></div>
+
+    <svg class="st-planet st-planet-a" viewBox="0 0 260 180">
+      <g transform="rotate(14 130 90)">
+        <path d="M14 90A116 26 0 0 1 246 90" fill="none" stroke="var(--ink)" stroke-width="17" stroke-linecap="round"/>
+        <path d="M14 90A116 26 0 0 1 246 90" fill="none" stroke="#FFD23F" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <circle class="k" cx="130" cy="90" r="58" fill="#53D8E8"/>
+      <path d="M150 36A58 58 0 0 1 150 144A66 66 0 0 0 150 36Z" fill="url(#p-dots)"/>
+      <path d="M150 36A58 58 0 0 1 150 144A66 66 0 0 0 150 36Z" fill="#1D1238" opacity=".18"/>
+      <g transform="rotate(14 130 90)">
+        <path d="M14 90A116 26 0 0 0 246 90" fill="none" stroke="var(--ink)" stroke-width="17" stroke-linecap="round"/>
+        <path d="M14 90A116 26 0 0 0 246 90" fill="none" stroke="#FFD23F" stroke-width="8" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <svg class="st-planet st-planet-b" viewBox="0 0 120 120">
+      <circle class="k" cx="60" cy="60" r="46" fill="#B79CFF"/>
+      <path d="M17 44Q60 58 103 44M14 64Q60 80 106 64M22 84Q60 96 98 84" fill="none" stroke="#1D1238" stroke-width="7" opacity=".22" stroke-linecap="round"/>
+    </svg>
+
+    <div class="moon">
+      <div class="moon-disc">
+        <span class="moon-num" id="moonNum">3</span>
+        <span class="moon-label" id="moonLabel">unread</span>
+      </div>
+    </div>
+
+    <div class="pan pan-far">
+      <svg class="hills" viewBox="0 0 1600 600" preserveAspectRatio="none">
+        <path class="hill hill-far" d="M0 140C200 90 380 100 560 130S900 170 1100 120S1450 90 1600 130V600H0Z"/>
+      </svg>
+      <div class="horde" data-row="far"></div>
+    </div>
+
+    <div class="willy-wrap">
+      <svg class="actor a-willy" viewBox="0 0 300 500"><use href="#willy"/></svg>
+    </div>
+
+    <div class="pan pan-mid">
+      <svg class="hills" viewBox="0 0 1600 600" preserveAspectRatio="none">
+        <path class="hill hill-mid" d="M0 290C180 250 420 260 620 300S1000 320 1200 270S1480 260 1600 290V600H0Z"/>
+      </svg>
+      <div class="horde" data-row="mid"></div>
+      <div class="sleepers">
+        <span class="sleeper" style="left:22%;bottom:22%;--skin:#FFB3C0"><svg viewBox="0 0 120 150"><use href="#ping-sleep"/></svg><i>z</i><i>z</i></span>
+        <span class="sleeper" style="left:71%;bottom:25%;--skin:#FFC9A3"><svg viewBox="0 0 120 150"><use href="#ping-sleep"/></svg><i>z</i><i>z</i></span>
+        <span class="sleeper" style="left:43%;bottom:27%;--skin:#D9C2FF"><svg viewBox="0 0 120 150"><use href="#ping-sleep"/></svg><i>z</i><i>z</i></span>
+      </div>
+    </div>
+
+    <div class="pan pan-near">
+      <svg class="hills" viewBox="0 0 1600 600" preserveAspectRatio="none">
+        <path class="hill hill-near" d="M0 450C260 420 520 430 800 452S1300 470 1600 430V600H0Z"/>
+      </svg>
+    </div>
+
+    <div class="duo">
+      <svg class="actor a-moxie" viewBox="0 0 260 280"><use href="#moxie"/></svg>
+      <div class="jot-holder">
+        <svg class="actor a-jot" viewBox="0 0 200 250"><use href="#jot"/></svg>
+        <svg class="jot-page" viewBox="0 0 60 76"><rect class="k" stroke-width="5" x="4" y="4" width="52" height="68" rx="5" fill="#FFF6E0"/><path d="M14 20h32M14 32h28M14 44h32M14 56h20" fill="none" stroke="#1D1238" stroke-width="4" stroke-linecap="round" opacity=".5"/></svg>
+      </div>
+    </div>
+
+    <div class="horde" data-row="near"></div>
+
+    <div class="lanes">
+      <div class="lane" style="--skin:#FFD23F"><b>Needs you</b><span data-n="3"></span></div>
+      <div class="lane" style="--skin:#FF9EBB"><b>Dates and deadlines</b><span data-n="4"></span></div>
+      <div class="lane" style="--skin:#8FE3F7"><b>Communities and groups</b><span data-n="6"></span></div>
+      <div class="lane" style="--skin:#C9B6FF"><b>1:1 chats</b><span data-n="4"></span></div>
+      <div class="lane" style="--skin:#9BEFD0"><b>Channels</b><span data-n="3"></span></div>
+      <div class="lane" style="--skin:#FFC9A3"><b>Voice notes, as text</b><span data-n="3" data-face="voice"></span></div>
+      <div class="lane" style="--skin:#FFE9A8"><b>Links shared</b><span data-n="5" data-face="link"></span></div>
+    </div>
+
+    <div class="flyers">
+      <span class="flyer" style="--y:12;--t:11s;--dl:-2s">Good morning everyone!!</span>
+      <span class="flyer" style="--y:24;--t:8s;--dl:-5s">Who has the bibs?</span>
+      <span class="flyer" style="--y:6;--t:13s;--dl:-9s">Voice note (4:12)</span>
+      <span class="flyer" style="--y:34;--t:9.5s;--dl:-1s">did anyone see this??</span>
+      <span class="flyer" style="--y:18;--t:12s;--dl:-7s">link link link</span>
+      <span class="flyer" style="--y:42;--t:10s;--dl:-4s">+47 new messages</span>
+      <span class="flyer" style="--y:29;--t:14s;--dl:-11s">Reminder!! Reminder!!</span>
+      <span class="flyer" style="--y:48;--t:8.5s;--dl:-6s">@everyone</span>
+      <span class="flyer flyer-gold">Can you still pick me up at 4?</span>
+    </div>
+
+    <div class="beam"></div>
+    <div class="horde" data-row="front"></div>
+
+    <div class="brief-wrap">
+      <div class="brief brief-mini" id="stageBrief">
+        <p class="b-title">WhatsApp brief, Tuesday 9 June</p>
+        <p class="b-meta">1,284 messages in 37 chats</p>
+        <p class="b-h">Needs you</p>
+        <p class="b-li b-need"><b>Sam</b> in <i>Lift share</i>: can you still pick them up at 4:00?</p>
+        <p class="b-h">Dates and deadlines</p>
+        <p class="b-li"><b>Fri 12 June, 09:00</b>: trip forms due</p>
+        <p class="b-h">Communities</p>
+        <p class="b-li"><b>Street party</b>: date set for 27 June</p>
+        <p class="b-h">Groups</p>
+        <p class="b-li"><b>Book club</b>: moved to Thursday 18 June</p>
+        <p class="b-h">1:1 chats</p>
+        <p class="b-li"><b>Sam</b>: waiting for your reply</p>
+        <p class="b-h">Links shared</p>
+        <p class="b-li"><u>Museum trip form</u>: Priya in <i>Year 4 parents</i></p>
+      </div>
+    </div>
+
+    <div class="flash"></div>
+  </div>
+
+  <div class="steps">
+    <article class="step" data-step="1">
+      <div class="card">
+        <p class="kicker"><span>Why</span> 1 of 5</p>
+        <h2>It starts out friendly.</h2>
+        <p>This is <strong>Jot</strong>. Jot loves a message. A photo from family, a joke from a friend: Jot says hello to every single one. Jot&rsquo;s best friend <strong>Moxie</strong> comes along for the walk.</p>
+      </div>
+    </article>
+    <article class="step" data-step="2">
+      <div class="card">
+        <p class="kicker"><span>Why</span> 2 of 5</p>
+        <h2>Then come the groups.</h2>
+        <p>The family group. The school parents. The neighbours. The five-a-side team. Then a Community with eleven groups inside it, and a few Channels on top.</p>
+        <p>Every one of them is worth having. Every one of them talks.</p>
+      </div>
+    </article>
+    <article class="step" data-step="3">
+      <div class="card">
+        <p class="kicker"><span>Why</span> 3 of 5</p>
+        <h2>By lunchtime, you&rsquo;re outnumbered.</h2>
+        <p>Each little <strong>Pingling</strong> is one message. One is no trouble at all. A few hundred at once is a stampede: questions, voice notes, links, photos, and forty people saying good morning.</p>
+      </div>
+    </article>
+    <article class="step" data-step="4">
+      <div class="card">
+        <p class="kicker"><span>Why</span> 4 of 5</p>
+        <h2>Nobody can read them all.</h2>
+        <p>So you skim. Or you mute the lot. Or you give up an hour every evening scrolling back through the day, hoping nothing important went past.</p>
+      </div>
+    </article>
+    <article class="step" data-step="5">
+      <div class="card">
+        <p class="kicker"><span>Why</span> 5 of 5</p>
+        <h2>And the one that mattered slips by.</h2>
+        <p>Somewhere in the crowd, somebody asked <em>you</em> a question. There was a date you needed, too. They looked just like all the others, so they marched straight past.</p>
+        <p class="punch">You don&rsquo;t need fewer friends. You need a friend who reads.</p>
+      </div>
+    </article>
+    <article class="step" data-step="6" id="what">
+      <div class="card card-what">
+        <p class="kicker"><span>What</span> 1 of 4</p>
+        <h2>Then a light comes on.</h2>
+        <p>Meet <strong>Willy</strong>. Willy is a lighthouse, and a friend. Every morning at 6:00 he takes one long look over the last 24 hours of your WhatsApp: your 1:1 chats, groups, Communities and Channels.</p>
+      </div>
+    </article>
+    <article class="step" data-step="7">
+      <div class="card card-what">
+        <p class="kicker"><span>What</span> 2 of 4</p>
+        <h2>He doesn&rsquo;t fight them. He reads them.</h2>
+        <p>Willy never shouts back. He can&rsquo;t: <strong>he only ever reads</strong>. He never sends a message, never reacts, and never marks anything as read.</p>
+        <p>In his light the Pinglings stop pushing and line up: what needs you, what has a date, and what each group talked about.</p>
+      </div>
+    </article>
+    <article class="step" data-step="8">
+      <div class="card card-what">
+        <p class="kicker"><span>What</span> 3 of 4</p>
+        <h2>Then he hands you one page.</h2>
+        <p>That page is your <strong>brief</strong>. What needs you comes first. Then dates and deadlines, what each group and chat talked about, voice notes written out as text, and every link that was shared.</p>
+        <p>Claude writes it. Willy delivers it.</p>
+      </div>
+    </article>
+    <article class="step" data-step="9">
+      <div class="card card-what">
+        <p class="kicker"><span>What</span> 4 of 4</p>
+        <h2>Every morning, one page.</h2>
+        <p>Read it with your tea. The Pinglings are still your family and friends. Nothing was deleted and nobody was muted. You just don&rsquo;t have to meet all 1,284 of them one at a time.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────── What you get ───────────── -->
+<section class="gets" id="gets" aria-labelledby="gets-h">
+  <div class="drift drift-a" data-speed="0.12" aria-hidden="true"></div>
+  <div class="drift drift-b" data-speed="-0.08" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">What you get</p>
+      <h2 id="gets-h">One page, in the same order every time</h2>
+      <p class="lede">Every morning willy writes it by itself. Or type <code>willy run --now</code> and it writes one on the spot, covering the last 24 hours. The sample below has the real layout. Every name and message in it is made up.</p>
+    </header>
+    <div class="gets-grid">
+      <div class="gets-paper" id="demo">
+        <div class="term">
+          <div class="term-bar">
+            <i></i><i></i><i></i>
+            <span>Terminal</span>
+            <button class="term-run" id="demoRun" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5Z" fill="currentColor"/></svg>Run it again</button>
+          </div>
+          <pre class="term-out" aria-label="What willy prints while it works"><span class="tl tl-cmd" style="--i:0"><b>$</b> willy run --now</span>
+<span class="tl" style="--i:1"><i>07:42:01</i> reading WhatsApp from Mon 07:42 to Tue 07:42</span>
+<span class="tl" style="--i:2"><i>07:42:09</i> voice notes: transcribed 3 of 3</span>
+<span class="tl" style="--i:3"><i>07:42:09</i> 1284 messages in 37 chats (22 quiet)</span>
+<span class="tl" style="--i:4"><i>07:42:09</i> asking Claude to write the brief</span>
+<span class="tl tl-done" style="--i:6"><i>07:42:48</i> html: /Users/you/Documents/willy/2026-06-09.html</span></pre>
+        </div>
+
+        <div class="bw">
+          <div class="bw-bar" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span class="bw-tab">2026-06-09.html</span>
+          </div>
+          <div class="bw-view" id="sampleView" tabindex="0" role="region" aria-label="A sample brief with made-up content. Scroll to read all of it.">
+            <div class="rb" id="sampleBrief" data-hl="needs">
+              <p class="rb-h1">WhatsApp brief, Tuesday 9 June</p>
+              <p class="rb-meta">1,284 messages in 37 chats, 07:42 to 07:42 (Europe/London).</p>
+
+              <div class="rb-sec" data-sec="needs">
+                <p class="rb-h2">Needs you</p>
+                <ul class="rb-needs">
+                  <li><strong>Sam</strong> in <em>Lift share</em>: asks if you can still pick them up at 4:00 today. They finish early and need to know by lunch.</li>
+                  <li><strong>Auntie Bea</strong> in <em>Family</em>: wants a yes or no on Sunday lunch by tonight, so she knows how many to cook for.</li>
+                  <li><strong>Priya</strong> in <em>Year 4 parents</em>: mentioned you by name. She asks whether you can take two extra children in your car for Friday&rsquo;s museum trip.</li>
+                </ul>
+              </div>
+
+              <div class="rb-sec" data-sec="dates">
+                <p class="rb-h2">Dates and deadlines</p>
+                <ul>
+                  <li><strong>Tue 9 June, 16:00</strong>: pick up Sam from the new spot by the side gate (<em>Lift share</em>)</li>
+                  <li><strong>Thu 11 June</strong>: bins go out on Thursday this week, not Wednesday (<em>Maple Road, Announcements</em>)</li>
+                  <li><strong>Fri 12 June, 09:00</strong>: museum trip forms and &pound;6 due at the school office (<em>Year 4 parents</em>)</li>
+                  <li><strong>Sat 13 June, 10:00</strong>: kickoff at the park pitch, bring the bibs (<em>Five-a-side</em>)</li>
+                  <li><strong>Thu 18 June, 19:30</strong>: book club at Nina&rsquo;s, moved from the 16th (<em>Book club</em>)</li>
+                  <li><strong>Sat 27 June, 14:00 to 18:00</strong>: street party, road closed to cars from noon (<em>Street party</em>)</li>
+                </ul>
+              </div>
+
+              <div class="rb-sec" data-sec="groups">
+                <p class="rb-h2">Communities</p>
+                <p class="rb-h3">Maple Road</p>
+                <p class="rb-g">Announcements</p>
+                <ul>
+                  <li>Bins go out on Thursday this week instead of Wednesday. Back to normal next week.</li>
+                  <li>The council has approved closing the road for the street party.</li>
+                </ul>
+                <p class="rb-g">Street party</p>
+                <ul>
+                  <li>The date is set: Saturday 27 June, 2:00 to 6:00 PM. Four households offered tables and Tom is bringing the gazebo.</li>
+                  <li>Still needed: a second barbecue, and someone to run the children&rsquo;s games.</li>
+                  <li>A long back-and-forth about music ended with a shared playlist and an agreement to keep it quiet after 9:00 PM.</li>
+                </ul>
+                <p class="rb-g">Lost and found</p>
+                <ul>
+                  <li>A grey cat seen near number 14 was back home by the evening.</li>
+                </ul>
+                <p class="rb-h3">Oakfield Primary</p>
+                <p class="rb-g">Announcements</p>
+                <ul>
+                  <li>Reminder to put names on water bottles. Lost property will be cleared out at the end of term.</li>
+                </ul>
+                <p class="rb-g">Year 4 parents</p>
+                <ul>
+                  <li>Museum trip on Friday: forms and &pound;6 are due by 9:00. Priya is sorting out car shares and is two seats short.</li>
+                  <li>Several people asked about packed lunches. The answer from the teacher was yes, and no nuts.</li>
+                  <li>This week&rsquo;s homework is the times-tables sheet. Dan shared a photo of it for anyone who lost theirs.</li>
+                </ul>
+
+                <p class="rb-h2">Groups</p>
+                <p class="rb-g">Family</p>
+                <ul>
+                  <li>Lots of photos from the weekend at the coast. Bea asks everyone to add theirs to the shared album.</li>
+                  <li>Sunday lunch is at Bea&rsquo;s at 1:00. She needs numbers by tonight.</li>
+                  <li data-sec-inline="voice">Grandad says his check-up went well and he is allowed back in the garden (voice note).</li>
+                </ul>
+                <p class="rb-g">Five-a-side</p>
+                <ul>
+                  <li>Saturday, 10:00 at the park pitch. Nine are in and one more is needed. You have the bibs.</li>
+                </ul>
+                <p class="rb-g">Book club</p>
+                <ul>
+                  <li data-sec-inline="voice">The next book was chosen by vote, 5 to 3. Nina explained that the meeting moves to Thursday 18 June at her place (voice note).</li>
+                </ul>
+
+                <p class="rb-h2">1:1 chats</p>
+                <ul>
+                  <li><strong>Sam</strong>: asked about the lift at 4:00 and sent the new pick-up spot (waiting for your reply)</li>
+                  <li><strong>Mum</strong>: rang twice, then wrote that it is not urgent. She wants to hear about the trip.</li>
+                  <li><strong>Jo</strong>: confirmed Wednesday between 8:00 and 10:00 for the tap, and thanked you for the photos.</li>
+                  <li><strong>Nina</strong>: sent her address for book club and a picture of the cake she is planning.</li>
+                </ul>
+
+                <p class="rb-h2">Channels</p>
+                <ul>
+                  <li><strong>City transport</strong>: the east line is closed this weekend. Replacement buses leave from the station forecourt.</li>
+                </ul>
+              </div>
+
+              <div class="rb-sec" data-sec="links">
+                <p class="rb-h2">Links shared</p>
+                <ul>
+                  <li><span class="lk">Museum trip form</span>: Priya in <em>Year 4 parents</em></li>
+                  <li><span class="lk">Times-tables practice game</span>: Dan in <em>Year 4 parents</em></li>
+                  <li><span class="lk">Street party sign-up sheet</span>: Tom in <em>Street party</em></li>
+                  <li><span class="lk">Party playlist</span>: Asha in <em>Street party</em></li>
+                  <li><span class="lk">Weekend photo album</span>: Auntie Bea in <em>Family</em></li>
+                  <li><span class="lk">Park pitch booking</span>: Leo in <em>Five-a-side</em></li>
+                  <li><span class="lk">Lemon cake recipe</span>: Nina in <em>Book club</em></li>
+                  <li><span class="lk">East line closure map</span>: <em>City transport</em></li>
+                </ul>
+              </div>
+
+              <p class="rb-quiet">22 other chats were quiet.</p>
+            </div>
+            <p class="rb-footer">Written by Claude from your WhatsApp, on your computer, by willy. Read-only.</p>
+          </div>
+          <p class="bw-hint" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll inside to read the whole page</p>
+        </div>
+      </div>
+      <ul class="gets-list">
+        <li class="get" data-hl="needs">
+          <span class="get-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="k" stroke-width="4" d="M10 8H38Q44 8 44 14V28Q44 34 38 34H26L16 43V34H10Q4 34 4 28V14Q4 8 10 8Z" fill="#FFD23F"/><path d="M24 14v10" stroke="#1D1238" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="29" r="2.8" fill="#1D1238"/></svg></span>
+          <h3>Needs you, first</h3>
+          <p>Questions aimed at you, mentions, and 1:1 chats waiting for your reply. Most urgent at the top.</p>
+        </li>
+        <li class="get" data-hl="dates">
+          <span class="get-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect class="k" stroke-width="4" x="5" y="9" width="38" height="34" rx="7" fill="#FF9EBB"/><path d="M5 20H43" stroke="#1D1238" stroke-width="4"/><path d="M15 5v9M33 5v9" stroke="#1D1238" stroke-width="5" stroke-linecap="round"/><path d="M17 31l5 5 10-10" fill="none" stroke="#1D1238" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Dates and deadlines</h3>
+          <p>Pulled from every chat, with real dates. &ldquo;Saturday&rdquo; becomes the actual date.</p>
+        </li>
+        <li class="get" data-hl="groups">
+          <span class="get-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="k" stroke-width="4" cx="16" cy="18" r="8" fill="#8FE3F7"/><circle class="k" stroke-width="4" cx="33" cy="16" r="7" fill="#C9B6FF"/><path class="k" stroke-width="4" d="M3 42Q3 28 16 28Q29 28 29 42Z" fill="#8FE3F7"/><path class="k" stroke-width="4" d="M27 30Q30 25 34 25Q45 25 45 39H31" fill="#C9B6FF"/></svg></span>
+          <h3>Every group, in a few lines</h3>
+          <p>Communities with their Announcements and groups, then your other groups, 1:1 chats and Channels. Chatter is merged into themes, and greetings are skipped.</p>
+        </li>
+        <li class="get" data-hl="voice">
+          <span class="get-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect class="k" stroke-width="4" x="4" y="6" width="40" height="36" rx="9" fill="#FFC9A3"/><path d="M12 22v6M18 16v18M24 20v10M30 14v22M36 21v8" fill="none" stroke="#1D1238" stroke-width="4.5" stroke-linecap="round"/></svg></span>
+          <h3>Voice notes, as text</h3>
+          <p>Voice notes are turned into text on your own computer. The audio never leaves it.</p>
+        </li>
+        <li class="get" data-hl="links">
+          <span class="get-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="none" stroke="#1D1238" stroke-width="11" stroke-linecap="round"><path d="M21 27L27 21"/><path d="M19 18l5-5a8 8 0 0 1 11 11l-5 5"/><path d="M29 30l-5 5a8 8 0 0 1-11-11l5-5"/></g><g fill="none" stroke="#FFE9A8" stroke-width="4" stroke-linecap="round"><path d="M19 18l5-5a8 8 0 0 1 11 11l-5 5"/><path d="M29 30l-5 5a8 8 0 0 1-11-11l5-5"/></g></svg></span>
+          <h3>Every link that was shared</h3>
+          <p>One tidy list, with duplicates removed, and who shared each link where.</p>
+        </li>
+        <li class="get" data-hl="all">
+          <span class="get-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="k" stroke-width="4" cx="24" cy="24" r="19" fill="#9BEFD0"/><path d="M24 12v12l8 6" fill="none" stroke="#1D1238" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>At 6:00 AM, where you want it</h3>
+          <p>A Markdown file by default. Or a styled HTML page, an email to yourself, an Obsidian note or a Notion page. Pick any mix. 6:00 AM your time is the default, and you can change it. If your computer was asleep then, the brief runs when it wakes, and still covers the 24 hours up to 6:00 AM.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── How it works ───────────── -->
+<section class="route" id="how" aria-labelledby="how-h">
+  <div class="starfield route-stars" aria-hidden="true"></div>
+  <div class="drift drift-c" data-speed="0.16" aria-hidden="true"></div>
+  <div class="drift drift-d" data-speed="-0.1" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head sec-head-dark">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h">Willy&rsquo;s morning round, stop by stop</h2>
+      <p class="lede">Nothing clever is hidden here. Seven small steps, and all but one of them happen on your own computer.</p>
+    </header>
+
+    <ol class="stops" id="stops">
+      <li class="phase" aria-hidden="true"><span>All day, in the background</span></li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <rect class="k" x="68" y="8" width="64" height="124" rx="14" fill="#27357E"/>
+          <rect x="76" y="22" width="48" height="92" rx="5" fill="#C4F5F8"/>
+          <path class="k" stroke-width="4" d="M84 34H108Q114 34 114 40V48Q114 54 108 54H96L90 60V54H84Q80 54 80 50V38Q80 34 84 34Z" fill="#fff"/>
+          <path class="k" stroke-width="4" d="M94 68H116Q120 68 120 72V84Q120 88 116 88H112V94L106 88H94Q88 88 88 82V74Q88 68 94 68Z" fill="#FFD23F"/>
+          <circle cx="100" cy="123" r="4" fill="#C4F5F8"/>
+          <svg x="6" y="52" width="58" height="72" viewBox="0 0 120 150" style="--skin:#FF9EBB"><use href="#ping-calm"/></svg>
+          <svg x="138" y="44" width="58" height="72" viewBox="0 0 120 150" style="--skin:#FFC9A3"><use href="#ping-calm"/></svg>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">1</span>
+          <h3>Your phone carries on as usual</h3>
+          <p>You keep using WhatsApp on your phone exactly as you do now. Your computer is added as a <strong>linked device</strong>, the same way you would link WhatsApp Web, through a small program called <a href="https://github.com/openclaw/wacli">wacli</a>.</p>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <circle class="k" cx="100" cy="75" r="52" fill="#5EE6B5"/>
+          <path d="M70 62A34 34 0 0 1 128 54M130 88A34 34 0 0 1 72 96" fill="none" stroke="#1D1238" stroke-width="8" stroke-linecap="round"/>
+          <path d="M132 36l1 24-22-8ZM68 114l-1-24 22 8Z" fill="#1D1238" stroke="#1D1238" stroke-width="4" stroke-linejoin="round"/>
+          <svg class="hop hop-1" x="0" y="20" width="40" height="50" viewBox="0 0 120 150" style="--skin:#FF9EBB"><use href="#ping-calm"/></svg>
+          <svg class="hop hop-2" x="160" y="80" width="40" height="50" viewBox="0 0 120 150" style="--skin:#8FE3F7"><use href="#ping-calm"/></svg>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">2</span>
+          <h3>A quiet copy is kept</h3>
+          <p>As messages arrive, wacli copies them to your computer. It tells WhatsApp it is a quiet device, so your phone keeps buzzing for new messages just as before.</p>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <rect class="k" x="22" y="14" width="156" height="100" rx="12" fill="#27357E"/>
+          <rect x="34" y="26" width="132" height="76" rx="5" fill="#8FE3F7"/>
+          <path class="k" d="M70 136H130L122 114H78Z" fill="#B79CFF"/>
+          <path class="k" d="M52 138H148" fill="none"/>
+          <ellipse class="k" stroke-width="5" cx="100" cy="46" rx="26" ry="9" fill="#FFF4D6"/>
+          <path class="k" stroke-width="5" d="M74 46V80Q74 90 100 90Q126 90 126 80V46" fill="#FFF4D6"/>
+          <path d="M74 62Q74 72 100 72Q126 72 126 62" fill="none" stroke="#1D1238" stroke-width="5"/>
+          <rect class="k" stroke-width="4" x="118" y="70" width="30" height="24" rx="5" fill="#FFD23F"/>
+          <path d="M125 70V63a8 8 0 0 1 16 0V70" fill="none" stroke="#1D1238" stroke-width="4"/>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">3</span>
+          <h3>It stays on your computer</h3>
+          <p>The copy lives in a private store on your own computer. It stays there until you delete it, and it is capped at 4 GB by default.</p>
+        </div>
+      </li>
+
+      <li class="phase" aria-hidden="true"><span>Every morning at 6:00 AM, your time</span></li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <path d="M128 30L0 84V148H78Z" fill="url(#g-beam)"/>
+          <svg x="96" y="2" width="90" height="150" viewBox="0 0 300 500" style="--page:0"><use href="#willy"/></svg>
+          <svg x="12" y="92" width="42" height="52" viewBox="0 0 120 150" style="--skin:#FFD23F"><use href="#ping-calm"/></svg>
+          <svg x="48" y="98" width="38" height="48" viewBox="0 0 120 150" style="--skin:#FF9EBB"><use href="#ping-calm"/></svg>
+          <rect class="k" stroke-width="4" x="6" y="10" width="92" height="28" rx="14" fill="#FFF6E0"/>
+          <text x="52" y="30" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#1D1238">read-only</text>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">4</span>
+          <h3>Willy reads the last 24 hours</h3>
+          <p>willy opens that store <strong>read-only</strong> and gathers the last 24 hours, grouped by Community, group, 1:1 chat and Channel.</p>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <rect class="k" x="8" y="38" width="76" height="74" rx="16" fill="#FFC9A3"/>
+          <path d="M24 70v10M35 58v34M46 66v18M57 54v42M68 68v14" fill="none" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/>
+          <path d="M94 75h18m-8-9l9 9-9 9" fill="none" stroke="#FFF6E0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect class="k" x="122" y="26" width="70" height="98" rx="8" fill="#FFF6E0"/>
+          <path d="M134 46h46M134 62h40M134 78h46M134 94h30M134 108h38" fill="none" stroke="#1D1238" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">5</span>
+          <h3>Voice notes become text</h3>
+          <p>Voice notes are turned into text on your computer, with a program called whisper.cpp. The audio never leaves your computer.</p>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <rect class="k" x="52" y="14" width="96" height="124" rx="10" fill="#FFF6E0" transform="rotate(-4 100 76)"/>
+          <g transform="rotate(-4 100 76)"><path d="M68 40h50M68 58h64M68 74h58M68 90h64M68 106h40" fill="none" stroke="#1D1238" stroke-width="5" stroke-linecap="round" opacity=".5"/></g>
+          <path class="k" stroke-width="5" d="M152 18Q156 44 182 48Q156 52 152 78Q148 52 122 48Q148 44 152 18Z" fill="#FF8A5B"/>
+          <g transform="translate(22 96)">
+            <circle class="k" stroke-width="5" cx="22" cy="22" r="22" fill="#FF4D5E"/>
+            <path d="M12 30L26 16M24 12a7 7 0 0 0 9 9L24 12Z" fill="none" stroke="#FFF6E0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 7L37 37" stroke="#1D1238" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">6</span>
+          <h3>Claude writes the brief</h3>
+          <p>This is the one step that leaves your computer. The message text and voice-note transcripts go to Claude, through your own Claude subscription. Claude runs with <strong>no tools</strong>: all it can do is write the page, so text inside a message cannot make it do anything.</p>
+        </div>
+      </li>
+      <li class="stop">
+        <div class="stop-art" aria-hidden="true"><svg viewBox="0 0 200 150">
+          <g font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#1D1238">
+            <rect class="k" stroke-width="4" x="14" y="10" width="172" height="30" rx="15" fill="#FFD23F"/><text x="100" y="31" text-anchor="middle">Markdown file</text>
+            <rect class="k" stroke-width="4" x="14" y="48" width="82" height="30" rx="15" fill="#8FE3F7"/><text x="55" y="69" text-anchor="middle">HTML</text>
+            <rect class="k" stroke-width="4" x="104" y="48" width="82" height="30" rx="15" fill="#FF9EBB"/><text x="145" y="69" text-anchor="middle">Email</text>
+            <rect class="k" stroke-width="4" x="14" y="86" width="82" height="30" rx="15" fill="#C9B6FF"/><text x="55" y="107" text-anchor="middle">Obsidian</text>
+            <rect class="k" stroke-width="4" x="104" y="86" width="82" height="30" rx="15" fill="#9BEFD0"/><text x="145" y="107" text-anchor="middle">Notion</text>
+          </g>
+        </svg></div>
+        <div class="stop-text">
+          <span class="stop-n">7</span>
+          <h3>You get it where you want it</h3>
+          <p>A Markdown file by default, in your Documents folder. Or a styled HTML page, an email to yourself, an Obsidian note or a Notion page. Pick any mix.</p>
+        </div>
+      </li>
+      <li class="route-line" aria-hidden="true"><i id="routeFill"></i><b id="routeLamp"></b></li>
+    </ol>
+
+    <div class="promise">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path class="k" d="M32 5L55 14V30Q55 49 32 59Q9 49 9 30V14Z" fill="#5EE6B5"/><path d="M21 32l8 8 15-17" fill="none" stroke="#1D1238" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h3>And nothing is ever sent to WhatsApp</h3>
+        <p>There is no code in willy that sends, reacts, marks as read or joins anything, and an automatic test checks that the scheduled jobs never send.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Warnings ───────────── -->
+<section class="warn" id="warnings" aria-labelledby="warn-h">
+  <div class="wrap">
+    <header class="sec-head warn-head">
+      <svg class="actor warn-moxie" viewBox="0 0 260 280" aria-hidden="true"><use href="#moxie"/></svg>
+      <div>
+        <p class="eyebrow">Before you set off</p>
+        <h2 id="warn-h">Read this part. Moxie insists.</h2>
+        <p class="lede">willy is careful, but it is not risk-free. Here is the honest list, biggest first.</p>
+      </div>
+    </header>
+
+    <div class="warn-big">
+      <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
+      <div>
+        <h3>WhatsApp could ban your account</h3>
+        <p>willy reads WhatsApp through <a href="https://github.com/openclaw/wacli">wacli</a>, an unofficial client that links to your account the way WhatsApp Web does. WhatsApp&rsquo;s terms don&rsquo;t allow unofficial clients, and WhatsApp <a href="https://faq.whatsapp.com/1217634902127718">can temporarily or permanently ban</a> accounts that use them.</p>
+        <p>Reading only is the lowest-risk use, but <strong>the risk is not zero</strong>. Decide whether it&rsquo;s worth it for you.</p>
+      </div>
+    </div>
+
+    <div class="warn-pair">
+      <div class="warn-card">
+        <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
+        <h3>Message text goes to Anthropic</h3>
+        <p>Each morning, the last 24 hours of message text and voice-note transcripts go to Anthropic through your own Claude subscription, to write the brief. <strong>That includes other people&rsquo;s messages in your groups.</strong></p>
+      </div>
+      <div class="warn-card">
+        <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
+        <h3>A copy of your messages is kept</h3>
+        <p>Your messages are copied to a database on your computer. It stays there until you delete it. The brief itself goes only where you send it, but email and Notion copies then live in those services.</p>
+      </div>
+    </div>
+
+    <div class="know">
+      <h3>Good to know</h3>
+      <ul>
+        <li><strong>Your computer has to be on.</strong> Messages are copied while your computer is awake and signed in. If it was asleep, the morning brief can run before the copy has caught up. Run <code>willy run --now</code> a few minutes later for a complete one.</li>
+        <li><strong>Your phone has to check in.</strong> WhatsApp signs out linked devices if your phone is offline for too long. If that happens, <code>willy doctor</code> says so, and <code>wacli auth</code> links again.</li>
+        <li><strong>Channels can be patchy.</strong> wacli lists the Channels you follow, but it doesn&rsquo;t yet promise to copy their posts. If a Channel shows no posts, that&rsquo;s why.</li>
+        <li><strong>Windows is new.</strong> It passes the automatic install checks, but hasn&rsquo;t had much real-world use yet.</li>
+        <li><strong>Not official.</strong> willy is not affiliated with WhatsApp or Meta.</li>
+      </ul>
+    </div>
+
+    <div class="safe">
+      <h3>What willy does to keep the risk small</h3>
+      <ul>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>It only reads.</strong> It never sends, reacts, marks as read or joins anything.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Claude gets no tools.</strong> A message that says &ldquo;do this&rdquo; is just text to summarise.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Voice notes stay home.</strong> They are turned into text on your computer.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Passwords go in your keychain.</strong> Email passwords and Notion tokens are never kept in willy&rsquo;s settings file.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Install ───────────── -->
+<section class="install" id="install" aria-labelledby="install-h">
+  <div class="drift drift-e" data-speed="0.1" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">Install</p>
+      <h2 id="install-h">Bring Willy home</h2>
+      <p class="lede">Two ways in. The first one is a conversation. The second is for people who like to type the commands themselves.</p>
+    </header>
+
+    <div class="need">
+      <h3>You need</h3>
+      <ul>
+        <li>A Mac with macOS 15 or newer, Linux, or Windows 10 or 11.</li>
+        <li>WhatsApp on your phone.</li>
+        <li><a href="https://code.claude.com/docs">Claude Code</a>, signed in with your Claude subscription.</li>
+      </ul>
+    </div>
+
+    <div class="ways">
+      <article class="way way-easy">
+        <p class="ribbon">Easiest</p>
+        <h3>Let Claude do it</h3>
+        <p>Open Claude Code and type these three lines, one at a time.</p>
+        <div class="code" data-copy="/plugin marketplace add agentic-incubator/willy
+/plugin install willy@willy
+/willy:willy-setup">
+          <pre><code>/plugin marketplace add agentic-incubator/willy
+/plugin install willy@willy
+/willy:willy-setup</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <p class="aside">After the first two, you can also just say <strong>&ldquo;set up willy&rdquo;</strong>.</p>
+        <h4>What happens next</h4>
+        <ol class="next">
+          <li><strong>It looks first.</strong> Setup checks what is already on your computer and installs only what is missing, asking before each change.</li>
+          <li><strong>It repeats the warning</strong> about WhatsApp, and waits for a clear yes.</li>
+          <li><strong>You link WhatsApp</strong> by scanning a QR code with your phone.</li>
+          <li><strong>It asks how you want your brief:</strong> the format, the place and the time.</li>
+          <li><strong>It schedules the brief</strong> and does a test run, so you see one straight away.</li>
+        </ol>
+      </article>
+
+      <article class="way way-hand">
+        <p class="ribbon ribbon-alt">By hand</p>
+        <h3>Type it yourself</h3>
+        <p>With <a href="https://brew.sh">Homebrew</a> on a Mac or Linux. This also installs the voice-note tools.</p>
+        <div class="code" data-copy="brew install openclaw/tap/wacli agentic-incubator/tap/willy">
+          <pre><code>brew install openclaw/tap/wacli agentic-incubator/tap/willy</code></pre>
+          <button type="button" class="copy">Copy</button>
+        </div>
+        <p class="aside">No Homebrew? Download willy for your computer from the <a href="https://github.com/agentic-incubator/willy/releases/latest">latest release</a> and check it against that release&rsquo;s <code>checksums.txt</code>, then install <a href="https://github.com/openclaw/wacli/releases">wacli</a> the same way. You can also build willy from source; the README shows how.</p>
+        <h4>Then set it up</h4>
+        <ol class="cmds">
+          <li><div class="code" data-copy="wacli auth"><pre><code>wacli auth</code></pre><button type="button" class="copy">Copy</button></div><span>Shows a QR code. On your phone: WhatsApp, Settings, Linked devices, Link a device.</span></li>
+          <li><div class="code" data-copy="willy model download"><pre><code>willy model download</code></pre><button type="button" class="copy">Copy</button></div><span>Fetches the voice-note model (about 150 MB).</span></li>
+          <li><div class="code" data-copy="willy config set brief.formats markdown,html"><pre><code>willy config set brief.formats markdown,html</code></pre><button type="button" class="copy">Copy</button></div><span>Chooses how your brief is delivered.</span></li>
+          <li><div class="code" data-copy="willy schedule install"><pre><code>willy schedule install</code></pre><button type="button" class="copy">Copy</button></div><span>Turns on the background copy and the 6 AM brief.</span></li>
+          <li><div class="code" data-copy="willy run --now --dry-run"><pre><code>willy run --now --dry-run</code></pre><button type="button" class="copy">Copy</button></div><span>Tries it: writes a brief without delivering it.</span></li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="after">
+      <div class="after-col">
+        <h3>Once it is running</h3>
+        <dl>
+          <dt><code>willy run --now</code></dt><dd>Write and deliver a brief for the last 24 hours, right now.</dd>
+          <dt><code>willy run --now --hours 72</code></dt><dd>Catch up on the last three days.</dd>
+          <dt><code>willy doctor</code></dt><dd>Check everything and say what to fix.</dd>
+          <dt><code>willy schedule uninstall</code></dt><dd>Stop the background jobs.</dd>
+        </dl>
+      </div>
+      <div class="after-col">
+        <h3>Changed your mind?</h3>
+        <p>Stopping takes one command. The <a href="https://github.com/agentic-incubator/willy#uninstall">uninstall steps</a> in the README show how to unlink WhatsApp and remove what was installed, and where your briefs, settings and the WhatsApp copy live.</p>
+        <p class="cta-row">
+          <a class="btn" href="https://github.com/agentic-incubator/willy">Open willy on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/agentic-incubator/willy/blob/main/README.md">Read the full README</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="starfield" aria-hidden="true"></div>
+  <div class="foot-scene" aria-hidden="true">
+    <div class="foot-beam"></div>
+    <svg class="actor a-willy" viewBox="0 0 300 500"><use href="#willy"/></svg>
+    <svg class="actor a-moxie" viewBox="0 0 260 280" style="--msmile:1"><use href="#moxie"/></svg>
+    <svg class="actor a-jot is-waving" viewBox="0 0 200 250"><use href="#jot"/></svg>
+    <svg class="foot-hill" viewBox="0 0 1600 200" preserveAspectRatio="none"><path class="hill" d="M0 80C300 20 600 10 800 40S1300 90 1600 40V200H0Z"/></svg>
+  </div>
+  <div class="wrap foot-text">
+    <p class="foot-big">See you at 6:00.</p>
+    <p>Built on <a href="https://github.com/openclaw/wacli">wacli</a> and <a href="https://github.com/tulir/whatsmeow">whatsmeow</a>, <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a> and <a href="https://code.claude.com/docs">Claude Code</a>. willy is not affiliated with WhatsApp or Meta.</p>
+    <p>Jot, Moxie, Willy and the Pinglings are original characters drawn for this page. Every name and message shown here is made up.</p>
+    <p><a href="https://github.com/agentic-incubator/willy">Source on GitHub</a> · <a href="https://github.com/agentic-incubator/willy/blob/main/LICENSE">MIT licence</a> · Fonts: Titan One and Nunito, under the <a href="https://openfontlicense.org">SIL Open Font License</a></p>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

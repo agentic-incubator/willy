@@ -28,6 +28,7 @@ private messages, so these rules come first.
 | `internal/voice` | ffmpeg + whisper.cpp, local only |
 | `skills/` | The Claude Code skills (setup, brief, config, doctor) |
 | `scripts/detect.sh`, `detect.ps1` | Read-only "what's installed" check used by setup |
+| `docs/` | The illustrated explainer, published by GitHub Pages from `main`. Static files, no build step, no outside requests. Every name and message in it is made up |
 
 ## Working
 
