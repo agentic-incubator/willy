@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/agentic-incubator/willy/compare/v0.2.0...v0.2.1) (2026-12-03)
+
+
+### 🐛 Bug fixes
+
+* **homebrew:** add the openclaw tap before installing willy ([#11](https://github.com/agentic-incubator/willy/issues/11)) ([99b41a9](https://github.com/agentic-incubator/willy/commit/99b41a924c4d31b34a3655de2280c15675abe893))
+* **homebrew:** install wacli by name alongside willy ([#13](https://github.com/agentic-incubator/willy/issues/13)) ([b1effec](https://github.com/agentic-incubator/willy/commit/b1effecdfdeb3e66ef08667a35695a01bfac1c94))
+
 ## [0.2.0](https://github.com/agentic-incubator/willy/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 
