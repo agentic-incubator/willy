@@ -107,6 +107,9 @@ willy run --now --dry-run          # try it
 - Each morning, the last 24 hours of message text and voice-note transcripts go to Anthropic through your
   own Claude subscription, to write the brief. That includes other people's messages in your groups.
   Claude runs with no tools, so text inside a message can't make it do anything.
+- willy then checks the brief itself. Any link that wasn't really shared in your chats is removed, so a
+  message can't slip a fake link into your brief. Messages that look like attempts to instruct the AI
+  ("ignore previous instructions") are listed under **Heads-up** at the end, so you know someone tried.
 - The brief goes only where you send it. Email and Notion copies live in those services.
 - Email passwords and Notion tokens are kept in the macOS Keychain or the Linux Secret Service
   (`secret-tool`), never in willy's config file.
