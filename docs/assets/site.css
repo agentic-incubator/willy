@@ -88,19 +88,44 @@ svg { display: block; }
 /* ─────────── the cast (parts live inside the SVG sprite) ─────────── */
 .actor { display: block; height: 100%; width: auto; overflow: visible; }
 
-.jot-fret { opacity: var(--fret, 0); }
-.jot-smile { opacity: calc(1 - var(--fret, 0)); }
+/* Faces and poses are layers that cross-fade. Each one listens to a custom property, because
+   properties are the only thing that reaches inside a <use>. Unset, everyone looks as they always did. */
+.jot-smile { opacity: calc(1 - var(--j-grin, 0)); }
+.jot-grin { opacity: var(--j-grin, 0); }
+.jot-pupils { opacity: calc(1 - var(--j-star, 0)); }
+.jot-stars { opacity: var(--j-star, 0); }
+.jot-far { opacity: calc(1 - var(--j-up, 0)); }
+.jot-wave-b { opacity: var(--j-up, 0); transform-box: fill-box; transform-origin: 0% 100%; animation: var(--wave, none) var(--wave-t, .42s) ease-in-out infinite alternate-reverse; }
+.jot-star { transform-box: fill-box; transform-origin: 50% 55%; animation: var(--twirl, none) 1.2s linear infinite; }
+.mox-grump { opacity: var(--m-grump, calc(1 - var(--msmile, 0))); }
 .mox-smile { opacity: var(--msmile, 0); }
-.mox-grump { opacity: calc(1 - var(--msmile, 0)); }
+.mox-eyes { opacity: var(--m-eyes, 1); }
+.mox-look { translate: var(--m-look, 0) 0; transition: translate .5s ease; }
+.mox-fume { opacity: var(--m-fume, 0); }
+.mox-worry { opacity: var(--m-worry, 0); }
+.mox-cry, .mox-tears { opacity: var(--m-cry, 0); }
+.mox-sniff { opacity: var(--m-sniff, 0); }
+.mox-grin { opacity: var(--m-grin, 0); }
+.mox-joy { opacity: var(--m-joy, 0); }
+.mox-arm-a, .mox-arm-b { opacity: var(--m-arms, 1); }
+.mox-cross { opacity: var(--m-cross, 0); }
+.mox-clutch { opacity: var(--m-clutch, 0); }
+.mox-cheer { opacity: var(--m-cheer, 0); }
+.mox-steam path { transform-box: fill-box; transform-origin: 50% 100%; animation: var(--steam, none) 1.1s ease-out infinite; }
+.mox-steam path + path { animation-delay: -.55s; }
+.mox-tearflow { animation: var(--tearflow, none) .5s linear infinite; }
+.mox-cheer-a { transform-box: fill-box; transform-origin: 100% 100%; animation: var(--cheer, none) .5s ease-in-out infinite alternate; }
+.mox-cheer-b { transform-box: fill-box; transform-origin: 0% 100%; animation: var(--cheer, none) .5s ease-in-out -.25s infinite alternate-reverse; }
 .willy-page { opacity: var(--page, 0); }
-.jot-smile, .jot-fret, .mox-smile, .mox-grump, .willy-page { transition: opacity .3s; }
+.jot-smile, .jot-grin, .jot-pupils, .jot-stars, .jot-far, .jot-wave-b, .mox-smile, .mox-grump, .mox-eyes, .mox-fume, .mox-worry,
+.mox-cry, .mox-tears, .mox-sniff, .mox-grin, .mox-joy, .mox-arm-a, .mox-arm-b, .mox-cross, .mox-clutch, .mox-cheer, .willy-page { transition: opacity .35s; }
 
 .eyes { transform-box: fill-box; transform-origin: 50% 55%; animation: blink 4.6s infinite; }
 .a-moxie .eyes { animation-delay: -1.7s; }
-.jot-ant-a { transform-box: fill-box; transform-origin: 100% 100%; animation: wob 1.5s ease-in-out infinite alternate; }
-.jot-ant-b { transform-box: fill-box; transform-origin: 0% 100%; animation: wob 1.5s ease-in-out -.7s infinite alternate-reverse; }
+.jot-ant-a { transform-box: fill-box; transform-origin: 100% 100%; animation: wob var(--ant-t, 1.5s) ease-in-out infinite alternate; }
+.jot-ant-b { transform-box: fill-box; transform-origin: 0% 100%; animation: wob var(--ant-t, 1.5s) ease-in-out -.7s infinite alternate-reverse; }
 .jot-tail { transform-box: fill-box; transform-origin: 100% 10%; animation: flap .55s ease-in-out infinite alternate; }
-.jot-wave { transform-box: fill-box; transform-origin: 100% 100%; animation: var(--wave, none) .42s ease-in-out infinite alternate; }
+.jot-wave { transform-box: fill-box; transform-origin: 100% 100%; animation: var(--wave, none) var(--wave-t, .42s) ease-in-out infinite alternate; }
 .is-waving { --wave: wave; }
 .willy-arm-a { transform-box: fill-box; transform-origin: 100% 100%; animation: wave 1.1s ease-in-out infinite alternate; }
 .willy-halo { transform-box: fill-box; transform-origin: 50% 50%; animation: halo 3.2s ease-in-out infinite alternate; }
@@ -120,6 +145,10 @@ svg { display: block; }
 @keyframes step-a { from { transform: rotate(-20deg); } to { transform: rotate(18deg) translateY(-4%); } }
 @keyframes step-b { from { transform: rotate(18deg) translateY(-4%); } to { transform: rotate(-20deg); } }
 @keyframes bodybob { from { transform: translateY(0); } to { transform: translateY(-2.4%); } }
+@keyframes steam { from { transform: translateY(0) scale(.6); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-40%) scale(1.15); opacity: 0; } }
+@keyframes tearflow { to { stroke-dashoffset: -30; } }
+@keyframes twirl { to { transform: rotate(72deg); } }
+@keyframes cheer { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
 @keyframes armwave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 
 /* ─────────── stars (shared) ─────────── */
@@ -269,15 +298,62 @@ svg { display: block; }
 .duo { position: absolute; left: var(--duo-x); bottom: 5cqh; z-index: 6; width: 0; height: 0; }
 .duo .a-moxie { position: absolute; bottom: 0; right: .6cqh; height: 31cqh; }
 .jot-holder { position: absolute; bottom: 0; left: .6cqh; height: 21cqh; aspect-ratio: 200 / 250; }
-.ge1 .duo .a-jot { --wave: wave; }
-.ge3 .duo { --fret: 1; --wave: none; }
-.ge3 .jot-holder { animation: jitter .16s linear infinite alternate; }
-.ge3 .duo .a-moxie { animation: jitter .22s linear infinite alternate-reverse; }
-.ge6 .duo { --fret: 0; }
-.ge6 .jot-holder, .ge6 .duo .a-moxie { animation: none; }
-.ge7 .duo { --msmile: 1; }
-.ge9 .duo .a-jot { --wave: none; }
+/* As the Pinglings pile up, Jot gets happier and Moxie gets worse; when the light comes on, Moxie
+   comes back a step at a time. One rule per card, so each card reads as one beat. */
+.duo .a-moxie, .jot-holder { transform-origin: 50% 100%; }
+.ge1 .duo { --wave: wave; }
+.stage[data-step="2"] .duo { --m-grump: 0; --m-fume: 1; --m-arms: 0; --m-cross: 1; --steam: steam; --wave-t: .3s; --ant-t: .7s; --j-grin: 1; }
+.stage[data-step="2"] .jot-holder { animation: hop .55s ease-in-out infinite alternate; }
+.stage[data-step="2"] .duo .a-moxie { animation: huff 1.1s ease-in-out infinite; }
+.stage[data-step="3"] .duo { --m-grump: 0; --m-eyes: 0; --m-worry: 1; --m-arms: 0; --m-clutch: 1; --wave-t: .24s; --ant-t: .45s; --j-grin: 1; --j-up: 1; }
+.stage[data-step="3"] .jot-holder { animation: hop .4s ease-in-out infinite alternate; }
+.stage[data-step="3"] .duo .a-moxie { animation: jitter .22s linear infinite alternate-reverse; }
+.stage[data-step="4"] .duo, .stage[data-step="5"] .duo { --m-grump: 0; --m-eyes: 0; --m-cry: 1; --m-arms: 0; --m-clutch: 1; --tearflow: tearflow; --wave-t: .22s; --ant-t: .4s; --j-grin: 1; --j-up: 1; --j-star: 1; --twirl: twirl; }
+.stage[data-step="4"] .jot-holder, .stage[data-step="5"] .jot-holder { animation: hop .34s ease-in-out infinite alternate; }
+.stage[data-step="4"] .duo .a-moxie, .stage[data-step="5"] .duo .a-moxie { animation: sob .3s ease-in-out infinite alternate; }
+/* the crowd steps back a little so Moxie's tears can be seen, on a phone too */
+.stage[data-step="4"] .duo, .stage[data-step="5"] .duo { z-index: 9; }
+.ge6 .duo { --wave: none; --m-look: 6px; }
+.stage[data-step="6"] .duo { --m-grump: 0; --m-eyes: 0; --m-sniff: 1; }
+.ge7 .duo { --wave: wave; --msmile: 1; --m-grump: 0; }
+.ge8 .duo { --msmile: 0; --m-eyes: 0; --m-grin: 1; }
+.ge9 .duo { --wave: none; --m-grin: 0; --m-joy: 1; --m-arms: 0; --m-cheer: 1; --cheer: cheer; --j-grin: 1; }
+.ge9 .duo .a-moxie { animation: hop .45s ease-in-out infinite alternate; }
 @keyframes jitter { from { transform: translate(-.25cqh, 0) rotate(-1deg); } to { transform: translate(.25cqh, -.2cqh) rotate(1deg); } }
+@keyframes hop { from { transform: translateY(0) scale(1.04, .96); } to { transform: translateY(-9%) scale(.98, 1.03); } }
+@keyframes huff { 0%, 60%, 100% { transform: scale(1); } 75% { transform: scale(1.035, .97); } }
+@keyframes sob { from { transform: translateY(0) scale(1.02, .98); } to { transform: translateY(-1.5%) scale(.99, 1.02); } }
+
+/* who is who, on the first card */
+.tag {
+  position: absolute; bottom: var(--tb); translate: -50% 0; z-index: 2; display: grid; justify-items: center; gap: .15em;
+  font: 900 clamp(10px, 1.9cqh, 16px)/1.1 var(--body); color: var(--ink); background: var(--tc); white-space: nowrap;
+  border: 3px solid var(--ink); border-radius: 14px; padding: .45em .9em .5em; box-shadow: 3px 4px 0 var(--ink);
+  opacity: 0; transform: translateY(30%) scale(.6) rotate(var(--tr)); transition: opacity .3s, transform .5s var(--pop);
+}
+.tag b { font: 400 1.45em/1 var(--display); letter-spacing: .01em; }
+.tag span { font-weight: 800; opacity: .8; }
+.tag::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: .55em solid transparent; border-top-color: var(--ink); }
+.tag-moxie { --tc: #d8c8ff; --tb: 33cqh; --tr: -3deg; left: -15cqh; }
+.tag-jot { --tc: #a8f0f7; --tb: 23cqh; --tr: 3deg; left: 9cqh; transition-delay: .25s; }
+.stage[data-step="1"] .tag, .stage[data-step="2"] .tag { opacity: 1; transform: rotate(var(--tr)); }
+.stage[data-step="2"] .tag-moxie span::before { content: "Hmph. "; }
+
+/* a river of tears */
+.river { position: absolute; left: -15cqh; bottom: -3.6cqh; width: 86cqh; height: 7.5cqh; translate: -50% 0; overflow: visible; opacity: 0; transform: scaleX(.1); transition: transform 1.2s ease, opacity .6s; }
+.river-water { fill: #8fe3f7; stroke: var(--ink); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.river-ripple { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 24 18; opacity: .85; animation: tearflow 1s linear infinite; }
+.stage[data-step="4"] .river { opacity: 1; transform: scaleX(.45); }
+.stage[data-step="5"] .river { opacity: 1; transform: scaleX(1); }
+.stage[data-step="6"] .river { opacity: .85; transform: scaleX(.3); }
+
+/* Jot's sparkles */
+.jot-spark { position: absolute; width: 22%; color: #fff6c2; opacity: 0; transform: scale(.3); transition: opacity .3s, transform .4s var(--pop); }
+.js-1 { left: -18%; top: 2%; } .js-2 { right: -14%; top: -8%; color: #ffd23f; } .js-3 { left: -24%; top: 40%; width: 15%; color: #c4f5f8; }
+.ge3 .jot-spark { opacity: 1; transform: none; animation: twinkle 1s ease-in-out infinite alternate; }
+.ge3 .js-2 { animation-delay: -.4s; } .ge3 .js-3 { animation-delay: -.7s; }
+.ge6 .jot-spark { opacity: 0; }
+.ge9 .jot-spark { opacity: 1; }
 .jot-page { position: absolute; right: -24%; top: 38%; width: 36%; overflow: visible; opacity: 0; transform: scale(.2) rotate(30deg); transition: transform .6s var(--pop) .25s, opacity .2s .25s; }
 .ge9 .jot-page { opacity: 1; transform: rotate(9deg); }
 
