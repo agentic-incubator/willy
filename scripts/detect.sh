@@ -92,6 +92,14 @@ claude_path=$(tool_path claude)
 claude_version=""
 [ -n "$claude_path" ] && claude_version=$(first_line claude --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo "")
 
+# Local model servers, for a brief written on this computer (willy engine use ollama|lmstudio|llamacpp).
+ollama_path=$(tool_path ollama)
+lms_path=$(tool_path lms)
+[ -z "$lms_path" ] && [ -x "$HOME/.lmstudio/bin/lms" ] && lms_path=$HOME/.lmstudio/bin/lms
+lmstudio_app=false
+[ -d "/Applications/LM Studio.app" ] && lmstudio_app=true
+llama_server_path=$(tool_path llama-server)
+
 ffmpeg_path=$(tool_path ffmpeg)
 whisper_path=$(tool_path whisper-cli)
 [ -z "$whisper_path" ] && whisper_path=$(tool_path whisper-cpp)
@@ -145,6 +153,10 @@ cat <<EOF
     "messages": $(json_str "$wacli_messages"), "store": $(json_str "$store"), "store_exists": $store_exists
   },
   "claude": {"present": $(bool "$claude_path"), "path": $(json_str "$claude_path"), "version": $(json_str "$claude_version")},
+  "local_models": {
+    "ollama": $(bool "$ollama_path"), "lmstudio_cli": $(bool "$lms_path"), "lmstudio_app": $lmstudio_app,
+    "llama_server": $(bool "$llama_server_path")
+  },
   "ffmpeg": {"present": $(bool "$ffmpeg_path"), "path": $(json_str "$ffmpeg_path"), "source": $(json_str "$(source_of "$ffmpeg_path")")},
   "whisper": {"present": $(bool "$whisper_path"), "path": $(json_str "$whisper_path"), "source": $(json_str "$(source_of "$whisper_path")")},
   "willy": {"present": $(bool "$willy_path"), "path": $(json_str "$willy_path"), "config": $(json_str "$config_dir/config.toml"), "config_exists": $config_exists},

@@ -9,6 +9,8 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -35,6 +37,7 @@ type Config struct {
 	Brief    Brief    `toml:"brief"`
 	Wacli    Wacli    `toml:"wacli"`
 	Voice    Voice    `toml:"voice"`
+	Engine   Engine   `toml:"engine"`
 	Claude   Claude   `toml:"claude"`
 	Email    Email    `toml:"email"`
 	Obsidian Obsidian `toml:"obsidian"`
@@ -63,6 +66,55 @@ type Voice struct {
 	Whisper  string `toml:"whisper"`
 	Model    string `toml:"model"`
 	Language string `toml:"language"`
+}
+
+// Engines that can write the brief.
+const (
+	EngineClaudeCode = "claude-code" // Claude Code on the user's Claude subscription
+	EngineAPI        = "api"         // a chat-completions endpoint: a local server or a cloud provider
+)
+
+// Engine says which model writes the brief. Whatever the engine, the model gets no tools.
+type Engine struct {
+	Use           string `toml:"use"`            // claude-code (default) or api
+	Preset        string `toml:"preset"`         // which preset filled the rest, for display: ollama, xai, ...
+	BaseURL       string `toml:"base_url"`       // api: e.g. http://localhost:11434/v1
+	Model         string `toml:"model"`          // api: the model name the server knows
+	KeyName       string `toml:"key_name"`       // api: keychain secret holding the API key; empty for none
+	LocalOnly     bool   `toml:"local_only"`     // refuse any base_url that isn't on this computer
+	ContextTokens int    `toml:"context_tokens"` // the model's context window; 0 = big enough for any day
+}
+
+// Preset is a known engine: a name, what it is, and the settings it fills in.
+type Preset struct {
+	Name   string
+	About  string
+	Engine Engine
+}
+
+// Presets are the engines `willy engine use` knows by name. Any other OpenAI-compatible server works with
+// `willy engine use custom --url ...`.
+var Presets = []Preset{
+	{"claude-code", "Claude Code on your Claude subscription (the default)", Engine{Use: EngineClaudeCode}},
+	{"lmstudio", "LM Studio on this computer", Engine{Use: EngineAPI, BaseURL: "http://localhost:1234/v1", LocalOnly: true, ContextTokens: 8192}},
+	{"ollama", "Ollama on this computer", Engine{Use: EngineAPI, BaseURL: "http://localhost:11434/v1", LocalOnly: true, ContextTokens: 8192}},
+	{"llamacpp", "llama.cpp's llama-server on this computer", Engine{Use: EngineAPI, BaseURL: "http://localhost:8080/v1", LocalOnly: true, ContextTokens: 8192}},
+	{"openai", "OpenAI's API (GPT models), with your API key", Engine{Use: EngineAPI, BaseURL: "https://api.openai.com/v1", KeyName: "openai-api-key"}},
+	{"xai", "xAI's API (Grok models), with your API key", Engine{Use: EngineAPI, BaseURL: "https://api.x.ai/v1", KeyName: "xai-api-key"}},
+	{"gemini", "Google's Gemini API, with your API key", Engine{Use: EngineAPI, BaseURL: "https://generativelanguage.googleapis.com/v1beta/openai", KeyName: "gemini-api-key"}},
+	{"anthropic", "Anthropic's API (Claude models billed per use), with your API key", Engine{Use: EngineAPI, BaseURL: "https://api.anthropic.com/v1", KeyName: "anthropic-api-key"}},
+	{"openrouter", "OpenRouter (many providers and open models, such as Hermes), with your API key", Engine{Use: EngineAPI, BaseURL: "https://openrouter.ai/api/v1", KeyName: "openrouter-api-key"}},
+	{"custom", "Any other OpenAI-compatible server: give --url (and --key-name if it needs a key)", Engine{Use: EngineAPI}},
+}
+
+// FindPreset returns the preset with that name.
+func FindPreset(name string) (Preset, bool) {
+	for _, p := range Presets {
+		if p.Name == name {
+			return p, true
+		}
+	}
+	return Preset{}, false
 }
 
 type Claude struct {
@@ -99,6 +151,7 @@ func Default() Config {
 		},
 		Wacli:  Wacli{Path: "wacli", MaxDBSize: "4GB"},
 		Voice:  Voice{Enabled: true, Download: true, FFmpeg: "ffmpeg", Whisper: "whisper-cli", Model: filepath.Join("~", ".local", "share", "willy", "models", "ggml-base.bin"), Language: "auto"},
+		Engine: Engine{Use: EngineClaudeCode, Preset: "claude-code"},
 		Claude: Claude{Path: "claude"},
 		Email:  Email{SMTPPort: 587},
 		Obsidian: Obsidian{
@@ -186,12 +239,78 @@ func (c Config) Validate() error {
 	if c.Brief.WindowHours < 1 || c.Brief.WindowHours > 24*7 {
 		return fmt.Errorf("brief.window_hours must be between 1 and 168, got %d", c.Brief.WindowHours)
 	}
+	if err := c.Engine.Validate(); err != nil {
+		return err
+	}
 	for _, f := range c.Brief.Formats {
 		if !contains(AllFormats, f) {
 			return fmt.Errorf("unknown format %q (use one of %s)", f, strings.Join(AllFormats, ", "))
 		}
 	}
 	return nil
+}
+
+// Validate checks the engine settings, including the local-only promise.
+func (e Engine) Validate() error {
+	switch e.Use {
+	case "", EngineClaudeCode:
+		if e.LocalOnly {
+			return errors.New("engine.local_only is on, but Claude Code sends the messages to Anthropic: pick a local engine (willy engine use ollama) or turn local_only off")
+		}
+		return nil
+	case EngineAPI:
+	default:
+		return fmt.Errorf("engine.use must be %s or %s, got %q", EngineClaudeCode, EngineAPI, e.Use)
+	}
+	if e.BaseURL == "" {
+		return errors.New("engine.base_url is empty: run `willy engine use <preset>`")
+	}
+	u, err := url.Parse(e.BaseURL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return fmt.Errorf("engine.base_url must be an http or https address, got %q", e.BaseURL)
+	}
+	if e.LocalOnly && !IsLocalURL(e.BaseURL) {
+		return fmt.Errorf("engine.local_only is on, so the brief must be written on this computer, but engine.base_url is %s", e.BaseURL)
+	}
+	if u.Scheme == "http" && !IsPrivateURL(e.BaseURL) {
+		return fmt.Errorf("engine.base_url %s would send your messages over the internet unencrypted: use https", e.BaseURL)
+	}
+	if e.ContextTokens < 0 {
+		return errors.New("engine.context_tokens can't be negative")
+	}
+	return nil
+}
+
+// IsLocalURL reports whether a URL points at this computer (localhost or a loopback address).
+func IsLocalURL(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	h := u.Hostname()
+	if strings.EqualFold(h, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(h)
+	return ip != nil && ip.IsLoopback()
+}
+
+// IsPrivateURL reports whether a URL points at this computer or a private network address (another machine
+// at home). Plain http is accepted only for these.
+func IsPrivateURL(raw string) bool {
+	if IsLocalURL(raw) {
+		return true
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	if strings.HasSuffix(h, ".local") {
+		return true
+	}
+	ip := net.ParseIP(h)
+	return ip != nil && (ip.IsPrivate() || ip.IsLinkLocalUnicast())
 }
 
 // ParseClock parses "HH:MM" (24-hour).
@@ -258,6 +377,20 @@ func (c *Config) Set(key, value string) error {
 		c.Voice.Model = value
 	case "voice.language":
 		c.Voice.Language = value
+	case "engine.use":
+		c.Engine.Use = value
+	case "engine.preset":
+		c.Engine.Preset = value
+	case "engine.base_url":
+		c.Engine.BaseURL = strings.TrimRight(strings.TrimSpace(value), "/")
+	case "engine.model":
+		c.Engine.Model = value
+	case "engine.key_name":
+		c.Engine.KeyName = value
+	case "engine.local_only":
+		c.Engine.LocalOnly, err = boolean()
+	case "engine.context_tokens":
+		c.Engine.ContextTokens, err = num()
 	case "claude.path":
 		c.Claude.Path = value
 	case "claude.model":

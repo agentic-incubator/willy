@@ -1,4 +1,5 @@
-// Command willy writes a daily brief of your WhatsApp with Claude. It only ever reads WhatsApp.
+// Command willy writes a daily brief of your WhatsApp with a language model: Claude Code by default, or a
+// model on this computer (LM Studio, Ollama, llama.cpp) or another provider's API. It only ever reads WhatsApp.
 package main
 
 import (
@@ -19,7 +20,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/agentic-incubator/willy/internal/brief"
 	"github.com/agentic-incubator/willy/internal/collect"
 	"github.com/agentic-incubator/willy/internal/config"
 	"github.com/agentic-incubator/willy/internal/deliver"
@@ -32,13 +32,15 @@ import (
 // version is set at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
-const usage = `willy: a daily brief of your WhatsApp, written by Claude. Read-only.
+const usage = `willy: a daily brief of your WhatsApp, written by the model you choose. Read-only.
 
 Usage:
   willy run [--now] [--dry-run] [--hours N] [--formats a,b]   collect, write and deliver a brief
-  willy collect [--now] [--hours N]                            print the day's bundle as JSON (no Claude)
+  willy collect [--now] [--hours N]                            print the day's bundle as JSON (no model)
   willy config show | path | set <key> <value> | email <gmail|icloud|outlook|fastmail>
-  willy secret set|delete <email-password|notion-token>
+  willy secret set|delete <email-password|notion-token|NAME-api-key>
+  willy engine show | list | use <preset> [model] | models | test
+                                                               choose who writes the brief (see willy engine list)
   willy schedule install | uninstall | show
   willy model download [base|base.en|small|small.en]          fetch a whisper.cpp model for voice notes
   willy doctor                                                 check everything
@@ -68,6 +70,8 @@ func main() {
 		err = cmdSchedule(os.Args[2:])
 	case "model":
 		err = cmdModel(ctx, os.Args[2:])
+	case "engine":
+		err = cmdEngine(ctx, os.Args[2:])
 	case "doctor":
 		err = cmdDoctor(ctx)
 	case "version", "--version", "-v":
@@ -141,8 +145,11 @@ func cmdRun(ctx context.Context, args []string, collectOnly bool) error {
 		return enc.Encode(b)
 	}
 
-	writer := brief.Writer{Claude: c.Claude.Path, Model: c.Claude.Model}
-	logf("asking Claude to write the brief")
+	writer, err := newWriter(c)
+	if err != nil {
+		return err
+	}
+	logf("writing the brief: %s", writer.Model.Where())
 	md, err := writer.Write(ctx, b)
 	if err != nil {
 		return err
@@ -256,8 +263,8 @@ func cmdConfig(args []string) error {
 }
 
 func cmdSecret(args []string) error {
-	if len(args) != 2 || (args[1] != secret.EmailPassword && args[1] != secret.NotionToken) {
-		return fmt.Errorf("usage: willy secret set|delete <%s|%s>", secret.EmailPassword, secret.NotionToken)
+	if len(args) != 2 || !secret.Known(args[1]) {
+		return fmt.Errorf("usage: willy secret set|delete <%s|%s|NAME-api-key>", secret.EmailPassword, secret.NotionToken)
 	}
 	switch args[0] {
 	case "set":
@@ -452,8 +459,8 @@ func cmdDoctor(ctx context.Context) error {
 		check(st.Messages > 0, "messages stored", fmt.Sprint(st.Messages))
 		check(st.FTS5, "wacli search index", fmt.Sprintf("fts5=%v", st.FTS5))
 	}
-	_, err := exec.LookPath(c.Claude.Path)
-	check(err == nil, "Claude Code", c.Claude.Path+errText(err))
+	ok, detail := engineCheck(ctx, c)
+	check(ok, "brief engine", detail)
 	if c.Voice.Enabled {
 		t := voice.Transcriber{FFmpeg: c.Voice.FFmpeg, Whisper: c.Voice.Whisper, Model: config.Expand(c.Voice.Model)}
 		err := t.Available()

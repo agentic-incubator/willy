@@ -1,6 +1,6 @@
 ---
 name: willy-config
-description: Change willy's daily WhatsApp brief settings, such as delivery format, time, folder, email, Obsidian vault or Notion page. Use when the user says "change my brief time", "send the brief by email", "add Notion", or runs /willy-config.
+description: Change willy's daily WhatsApp brief settings, such as delivery format, time, folder, email, Obsidian vault, Notion page, or which model writes the brief (Claude, a local model, another provider). Use when the user says "change my brief time", "send the brief by email", "add Notion", "use a local model", "use Ollama", or runs /willy-config.
 ---
 
 # Change willy's settings
@@ -18,6 +18,8 @@ Show the current settings with `willy config show`, then change only what the us
 | Notion | They create an internal integration at https://www.notion.so/profile/integrations, share the parent page with it, then `willy config set notion.parent_page <page link>` and run `willy secret set notion-token` in their own terminal |
 | Names to watch for | `willy config set brief.my_names "Sam, Samantha"` |
 | Voice notes off or on | `willy config set voice.enabled false` |
+| Who writes the brief | `willy engine list`, then `willy engine use <preset> [model]`. Local and private: `ollama`, `lmstudio`, `llamacpp`. Cloud: `openai`, `xai`, `gemini`, `anthropic`, `openrouter`, each with `willy secret set <preset>-api-key` run in their own terminal. Back to Claude: `willy engine use claude-code`. Always run `willy engine test` after, and say where messages will go (`willy engine show`). Guide: docs/engines.md |
+| A bigger local context window | `willy config set engine.context_tokens 16384` (match what the server allows) |
 | Better transcription | `willy model download small` (multilingual) or `small.en` |
 
 Never ask the user to paste a password or token into the chat. After changes, run `willy doctor`.

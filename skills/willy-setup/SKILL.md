@@ -65,7 +65,8 @@ wacli as a dependency of willy on its own. Without Homebrew, download
 and check it against that release's `checksums.txt`. On a steward machine, add
 `"github:agentic-incubator/willy" = "latest"` to the steward's mise config.
 
-**Claude Code**: if missing, point them to the official installer at https://code.claude.com/docs and wait.
+**Claude Code**: you are running in it, so it's present. If they will use it to write the brief (step 6),
+it must also work for background runs: see /willy-doctor if a test run says it isn't signed in.
 
 **Voice model**: if voice notes are wanted and whisper.cpp is present, run `willy model download` (about
 150 MB, multilingual). Offer `small` for better accuracy at about 500 MB.
@@ -96,7 +97,37 @@ Ask, one question at a time, and write the answers with `willy config set`:
 Credentials (an email app password, a Notion token) go into the OS keychain with `willy secret set <name>`,
 which prompts for the value without echoing it. Never ask them to paste a secret into the chat.
 
-## Step 6: Schedule it
+## Step 6: Choose who writes the brief
+
+Explain in plain words, then ask which they want:
+
+> The brief is written by a language model. By default that's Claude, through your Claude subscription:
+> each morning the day's messages (other people's too) go to Anthropic. If you'd rather nothing leaves your
+> computer, a model can run on it instead, with LM Studio, Ollama or llama.cpp. That's free and fully
+> private, but needs a reasonably powerful computer (about 8 GB of free memory or more) and writes a
+> somewhat plainer brief. You can also use another provider's API with your own key.
+
+- **Claude (default)**: nothing to do. `willy engine show` confirms it.
+- **On this computer**: look at `local_models` in the detection report.
+  - If one is present, use it. Otherwise recommend Ollama (simplest; the app from https://ollama.com, or
+    `brew install ollama` on a Mac, or the steward route) or LM Studio (friendliest app, https://lmstudio.ai).
+    Ask before installing.
+  - They need a model. For Ollama, offer to run `ollama pull <model>`; for LM Studio, they download one in
+    the app and turn on its local server. Suggest a 7 to 14 billion parameter instruct model that fits
+    their memory. Don't pick one silently: say its size and ask.
+  - Run `willy engine use ollama` (or `lmstudio`, `llamacpp`). It picks the server's model when there's
+    one, or lists them so they can choose. Local-only is switched on.
+  - If they set a bigger context length in the server, tell willy: `willy config set engine.context_tokens 16384`.
+  - Remind them the server has to be running at brief time (Ollama does this itself; LM Studio has a
+    "start on login" setting).
+- **Another provider**: `willy engine use <openai|xai|gemini|anthropic|openrouter> <model>`, then have them
+  run `willy secret set <preset>-api-key` in their own terminal. Never ask for the key in the chat. Say
+  plainly that the messages go to that provider.
+
+Then run `willy engine test`. It writes a brief from a made-up day, so no real messages are used. Show
+them the result. If it warns that the model obeyed a planted instruction, suggest a bigger model.
+
+## Step 7: Schedule it
 
 Explain: "willy needs two background jobs: one keeps your WhatsApp copy up to date, and one writes the brief each
 morning. They run only while you're signed in, and the brief catches up if the computer was asleep."
@@ -104,10 +135,10 @@ morning. They run only while you're signed in, and the brief catches up if the c
 On yes, run `willy schedule install`. It creates launchd jobs on macOS, systemd user units on Linux, or Task
 Scheduler tasks on Windows. Confirm with the detection script (`jobs.sync` and `jobs.brief` = `installed`).
 
-## Step 7: Try it
+## Step 8: Try it
 
 Run `willy run --now --dry-run`. It collects the last 24 hours and writes the brief without delivering it.
 Show them where it was written. If it looks right, offer a real run with `willy run --now`.
 
-Finish with one short summary: what was installed, when the first brief arrives, and that `/willy-doctor`
-checks everything later.
+Finish with one short summary: what was installed, who writes the brief (and where messages go), when the
+first brief arrives, and that `/willy-doctor` checks everything later.

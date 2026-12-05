@@ -11,6 +11,9 @@ exclude = [
   # The explainer in docs/ is published by GitHub Pages. Its address answers 404 until Pages is switched on
   # for the repository (and always does on a fork), so a PR must not fail on it.
   "^https://agentic-incubator\\.github\\.io/willy/",
+  # The explainer links to Markdown guides on main. A PR that adds a guide can't resolve that link until it
+  # merges; the guides' own relative links are still checked.
+  "^https://github\\.com/agentic-incubator/willy/blob/main/docs/",
   "^https?://localhost",
   "^https?://127\\.0\\.0\\.1",
 ]

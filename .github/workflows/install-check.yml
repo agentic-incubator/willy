@@ -1,6 +1,6 @@
 # Install check: installs willy the way a person would, on macOS, Linux and Windows, and runs it end to
 # end against a fake wacli (tools/fakewacli) that serves the made-up test fixture. Nothing here touches
-# WhatsApp or Claude.
+# WhatsApp or Claude. On pull requests, a tiny local model in Ollama also writes a brief from that fixture.
 #
 # - Pull requests: builds willy from the PR's source.
 # - After each release (called from release.yml), weekly, or by hand: downloads the published release
@@ -185,6 +185,74 @@ jobs:
           if grep -Ev '^(--read-only( --json)? |--read-only doctor|(--store [^ ]+ )?sync )' "$FAKEWACLI_LOG"; then
             echo "::error::willy called wacli without --read-only (see above)"; exit 1
           fi
+
+  local-model:
+    # The private path end to end: a real (tiny) model in Ollama on the runner writes the brief from the
+    # made-up fixture, once in one go and once split into parts. Nothing leaves the runner.
+    name: Brief from a local model (Ollama)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    services:
+      ollama:
+        image: ollama/ollama:0.13.0
+        ports:
+          - 11434:11434
+        env:
+          OLLAMA_CONTEXT_LENGTH: "8192"
+    env:
+      WILLY_CONFIG: ${{ github.workspace }}/.ci/willy/config.toml
+      FAKEWACLI_FIXTURE: ${{ github.workspace }}/internal/collect/testdata/day.json
+      FAKEWACLI_LOG: ${{ github.workspace }}/.ci/fakewacli.log
+      MODEL: qwen2.5:1.5b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26"
+
+      - name: Build willy and the fake wacli
+        run: |
+          mkdir -p .ci/bin
+          go build -o .ci/bin/willy ./cmd/willy
+          go build -o .ci/bin/fakewacli ./tools/fakewacli
+          echo "$GITHUB_WORKSPACE/.ci/bin" >> "$GITHUB_PATH"
+
+      - name: Pull a tiny model into Ollama
+        run: |
+          for _ in $(seq 1 30); do curl -sf http://localhost:11434/api/version && break; sleep 2; done
+          curl -sf http://localhost:11434/api/pull -d "{\"model\":\"$MODEL\",\"stream\":false}"
+
+      - name: Point willy at Ollama, local-only
+        run: |
+          willy config set wacli.path "$GITHUB_WORKSPACE/.ci/bin/fakewacli"
+          willy config set voice.enabled false
+          willy config set brief.output_dir "$GITHUB_WORKSPACE/.ci/briefs"
+          willy engine use ollama
+          willy engine show | tee .ci/engine.txt
+          grep -q 'stay on this computer' .ci/engine.txt
+          grep -q 'Local-only is on' .ci/engine.txt
+          # Local-only refuses a cloud address.
+          if willy config set engine.base_url https://api.openai.com/v1; then exit 1; fi
+          willy doctor | tee .ci/doctor.txt || true
+          grep -E '^ok +brief engine' .ci/doctor.txt
+
+      - name: willy engine test writes a brief
+        # A tiny model's wording varies, so check only that it answered.
+        run: willy engine test | tee .ci/test.md && test -s .ci/test.md
+
+      - name: A full run writes the brief in one go
+        run: |
+          willy run --now --dry-run
+          f=$(find .ci/briefs -name "*.md" | head -1); cat "$f"; test -s "$f"
+
+      - name: A small context window writes it in parts
+        run: |
+          rm -rf .ci/briefs
+          willy config set engine.context_tokens 300
+          willy run --now --dry-run 2>&1 | tee .ci/run.txt
+          grep -q 'writing part 2 of' .ci/run.txt
+          f=$(find .ci/briefs -name "*.md" | head -1); cat "$f"; grep -q '^# WhatsApp brief' "$f"
+          test "$(grep -c '^# ' "$f")" = 1
 
   homebrew:
     name: Homebrew install (${{ matrix.os }})
