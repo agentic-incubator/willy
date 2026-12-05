@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/agentic-incubator/willy/compare/v0.2.2...v0.3.0) (2026-12-05)
+
+
+### ✨ Features
+
+* check briefs for fake links and flag injection attempts ([#19](https://github.com/agentic-incubator/willy/issues/19)) ([196b408](https://github.com/agentic-incubator/willy/commit/196b40803902f2c1f2d1164bfc5050af04d8effd))
+* let any model write the brief, including local ones ([#18](https://github.com/agentic-incubator/willy/issues/18)) ([27ef72f](https://github.com/agentic-incubator/willy/commit/27ef72fbf0f474e3c43556403d5797963f5589c8))
+
+
+### 📚 Documentation
+
+* compare willy with whatsapp-mcp-server ([#16](https://github.com/agentic-incubator/willy/issues/16)) ([5b338fc](https://github.com/agentic-incubator/willy/commit/5b338fcb1c6b77b611cdec37c008d0ce8c9942b7))
+* explain how often willy talks to WhatsApp ([#17](https://github.com/agentic-incubator/willy/issues/17)) ([91a01d0](https://github.com/agentic-incubator/willy/commit/91a01d03bdcdaae4606bff6699de317155279d6a))
+
 ## [0.2.2](https://github.com/agentic-incubator/willy/compare/v0.2.1...v0.2.2) (2026-12-04)
 
 
