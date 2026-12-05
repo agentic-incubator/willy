@@ -25,6 +25,7 @@ private messages, so these rules come first.
 | `internal/wacli` | Reads wacli's JSON CLI |
 | `internal/collect` | Pure: raw messages to the bundle (grouping, Communities, links, mentions) |
 | `internal/brief` | Writes the brief with `prompt.md`: Claude Code headless, or an OpenAI-compatible API (local or cloud); splits big days for small context windows |
+| `internal/guard` | Checks the written brief in Go: removes links that weren't shared, lists messages that looked like instructions to the AI |
 | `internal/render` | Markdown subset to a styled, self-contained HTML page |
 | `internal/deliver` | Markdown, HTML, email, Obsidian, Notion |
 | `internal/schedule` | launchd, systemd user units, Task Scheduler |

@@ -23,6 +23,7 @@ import (
 	"github.com/agentic-incubator/willy/internal/collect"
 	"github.com/agentic-incubator/willy/internal/config"
 	"github.com/agentic-incubator/willy/internal/deliver"
+	"github.com/agentic-incubator/willy/internal/guard"
 	"github.com/agentic-incubator/willy/internal/schedule"
 	"github.com/agentic-incubator/willy/internal/secret"
 	"github.com/agentic-incubator/willy/internal/voice"
@@ -153,6 +154,13 @@ func cmdRun(ctx context.Context, args []string, collectOnly bool) error {
 	md, err := writer.Write(ctx, b)
 	if err != nil {
 		return err
+	}
+	md, rep := guard.Apply(md, b)
+	if rep.LinksRemoved > 0 {
+		logf("removed %d link(s) from the brief that weren't shared in your chats", rep.LinksRemoved)
+	}
+	if rep.Flagged > 0 {
+		logf("%d message(s) looked like instructions to the AI; listed under Heads-up", rep.Flagged)
 	}
 	out := deliver.Brief{Markdown: md, Date: end, Stats: map[string]int{"messages": b.TotalMessages, "chats": b.ActiveChats}}
 	if *dry {

@@ -116,6 +116,9 @@ willy run --now --dry-run          # try it
 - **To keep everything on your computer**, use a local model: `willy engine use ollama` (or `lmstudio`,
   `llamacpp`). willy then refuses to send messages anywhere else. See [choosing who writes the brief](docs/engines.md).
 - Whichever model you use, it gets no tools, so text inside a message can't make it do anything.
+- willy then checks the brief itself. Any link that wasn't really shared in your chats is removed, so a
+  message can't slip a fake link into your brief. Messages that look like attempts to instruct the AI
+  ("ignore previous instructions") are listed under **Heads-up** at the end, so you know someone tried.
 - The brief goes only where you send it. Email and Notion copies live in those services.
 - Email passwords and Notion tokens are kept in the macOS Keychain or the Linux Secret Service
   (`secret-tool`), never in willy's config file.
@@ -139,6 +142,9 @@ willy run --now --dry-run          # try it
   If that happens, `willy doctor` says so, and `wacli auth` links again.
 - **It only reads.** There's no code in willy that sends, reacts, marks as read or joins anything, and a
   test checks that the scheduled jobs never send.
+- **It doesn't hammer WhatsApp.** One quiet connection stays open, like WhatsApp Desktop, and the daily
+  brief only reads the copy on your computer. See
+  [how often willy talks to WhatsApp](docs/how-willy-talks-to-whatsapp.md).
 
 ## Uninstall
 

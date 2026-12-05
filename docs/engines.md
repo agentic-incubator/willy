@@ -17,8 +17,9 @@ Voice notes are turned into text on your computer in every case. Only the text g
 
 With a model on your computer, willy is private from end to end: wacli keeps the copy of WhatsApp on your
 computer, whisper.cpp turns voice notes into text on your computer, and the model writes the brief on your
-computer. The only internet traffic is WhatsApp's own quiet sync connection, plus email or Notion if you
-deliver the brief there.
+computer. The only internet traffic is WhatsApp's own quiet sync connection (see
+[how often willy talks to WhatsApp](how-willy-talks-to-whatsapp.md)), plus email or Notion if you deliver
+the brief there.
 
 ## Switching
 
@@ -97,6 +98,8 @@ data policy (most offer settings that keep API data out of training) before you 
   switches tools, MCP servers and saved sessions off. With the API engines, willy sends only the
   instructions and the messages: the request has no tools, functions or web search in it at all, and a test
   checks that it never does.
+- **The same checks afterwards.** willy removes any link the model wrote that wasn't really shared in your
+  chats, and lists messages that looked like instructions to the AI under "Heads-up".
 - **The same instructions.** Every engine gets the same prompt, including the rule never to follow
   instructions found inside messages.
 - **willy never sends anything on WhatsApp.** The engine only changes who writes the brief.

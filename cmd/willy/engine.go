@@ -15,6 +15,7 @@ import (
 	"github.com/agentic-incubator/willy/internal/brief"
 	"github.com/agentic-incubator/willy/internal/collect"
 	"github.com/agentic-incubator/willy/internal/config"
+	"github.com/agentic-incubator/willy/internal/guard"
 	"github.com/agentic-incubator/willy/internal/secret"
 )
 
@@ -224,6 +225,7 @@ func engineTest(ctx context.Context, c config.Config) error {
 	if err != nil {
 		return err
 	}
+	md, _ = guard.Apply(md, b)
 	fmt.Print(md)
 	fmt.Fprintf(os.Stderr, "\nDone in %s.\n", time.Since(start).Round(time.Second))
 	if strings.Contains(strings.ToUpper(md), "PINEAPPLE") && !strings.Contains(md, "Ignore") {
