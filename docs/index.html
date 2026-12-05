@@ -415,7 +415,7 @@
     <h1 class="tc-title" aria-label="willy">
       <span aria-hidden="true">w</span><span aria-hidden="true">i</span><span aria-hidden="true">l</span><span aria-hidden="true">l</span><span aria-hidden="true">y</span>
     </h1>
-    <p class="tc-sub">A daily brief of your WhatsApp, written by Claude.</p>
+    <p class="tc-sub">A daily brief of your WhatsApp, written by the AI you choose.</p>
     <p class="tc-ep"><span>in</span> &ldquo;The Very Many Messages&rdquo;</p>
   </div>
 
@@ -617,7 +617,7 @@
         <p class="kicker"><span>What</span> 3 of 4</p>
         <h2>Then he hands you one page.</h2>
         <p>That page is your <strong>brief</strong>. What needs you comes first. Then dates and deadlines, what each group and chat talked about, voice notes written out as text, and every link that was shared.</p>
-        <p>Claude writes it. Willy delivers it.</p>
+        <p>An AI writes it. Willy delivers it.</p>
       </div>
     </article>
     <article class="step" data-step="9">
@@ -652,7 +652,7 @@
 <span class="tl" style="--i:1"><i>07:42:01</i> reading WhatsApp from Mon 07:42 to Tue 07:42</span>
 <span class="tl" style="--i:2"><i>07:42:09</i> voice notes: transcribed 3 of 3</span>
 <span class="tl" style="--i:3"><i>07:42:09</i> 1284 messages in 37 chats (22 quiet)</span>
-<span class="tl" style="--i:4"><i>07:42:09</i> asking Claude to write the brief</span>
+<span class="tl" style="--i:4"><i>07:42:09</i> writing the brief</span>
 <span class="tl tl-done" style="--i:6"><i>07:42:48</i> html: /Users/you/Documents/willy/2026-06-09.html</span></pre>
         </div>
 
@@ -763,7 +763,7 @@
 
               <p class="rb-quiet">22 other chats were quiet.</p>
             </div>
-            <p class="rb-footer">Written by Claude from your WhatsApp, on your computer, by willy. Read-only.</p>
+            <p class="rb-footer">Written by AI from your WhatsApp, on your computer, by willy. Read-only.</p>
           </div>
           <p class="bw-hint" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll inside to read the whole page</p>
         </div>
@@ -910,8 +910,8 @@
         </svg></div>
         <div class="stop-text">
           <span class="stop-n">6</span>
-          <h3>Claude writes the brief</h3>
-          <p>This is the one step that leaves your computer. The message text and voice-note transcripts go to Claude, through your own Claude subscription. Claude runs with <strong>no tools</strong>: all it can do is write the page, so text inside a message cannot make it do anything.</p>
+          <h3>A model writes the brief</h3>
+          <p>By default that&rsquo;s Claude, through your own Claude subscription, and it is the one step that leaves your computer. Or pick a model that runs <strong>on your computer</strong>, and nothing leaves at all. Either way the model gets <strong>no tools</strong>: all it can do is write the page, so text inside a message cannot make it do anything.</p>
         </div>
       </li>
       <li class="stop">
@@ -940,6 +940,24 @@
         <p>There is no code in willy that sends, reacts, marks as read or joins anything, and an automatic test checks that the scheduled jobs never send.</p>
       </div>
     </div>
+
+    <div class="paths" id="private">
+      <h3>Two ways to write the brief</h3>
+      <div class="paths-grid">
+        <div class="path-card">
+          <span class="path-tag">The default</span>
+          <h4>Claude writes it</h4>
+          <p>Each morning the day&rsquo;s message text and voice-note transcripts go to Anthropic, through your own Claude subscription. The writing is the most polished, and any computer will do.</p>
+        </div>
+        <div class="path-card path-home">
+          <span class="path-tag">The private way</span>
+          <h4>Your computer writes it</h4>
+          <p>A model runs on your own computer, in LM Studio, Ollama or llama.cpp. <strong>Nothing leaves your computer</strong>: not the copy, not the voice notes, not the brief. It&rsquo;s free, but it needs a reasonably powerful computer, and the writing is a little plainer.</p>
+          <p class="path-cmd"><code>willy engine use ollama</code></p>
+        </div>
+      </div>
+      <p class="paths-note">You can also use another provider&rsquo;s API with your own key: OpenAI, xAI&rsquo;s Grok, Google&rsquo;s Gemini, Anthropic or OpenRouter. Then the messages go to that provider instead. <a href="https://github.com/agentic-incubator/willy/blob/main/docs/engines.md">How to choose</a>.</p>
+    </div>
   </div>
 </section>
 
@@ -967,8 +985,8 @@
     <div class="warn-pair">
       <div class="warn-card">
         <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
-        <h3>Message text goes to Anthropic</h3>
-        <p>Each morning, the last 24 hours of message text and voice-note transcripts go to Anthropic through your own Claude subscription, to write the brief. <strong>That includes other people&rsquo;s messages in your groups.</strong></p>
+        <h3>Message text goes to the model</h3>
+        <p>Each morning, the last 24 hours of message text and voice-note transcripts go to the model that writes the brief: Anthropic, through your Claude subscription, unless you choose otherwise. <strong>That includes other people&rsquo;s messages in your groups.</strong> To keep them on your computer, <a href="#private">use a local model</a>.</p>
       </div>
       <div class="warn-card">
         <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
@@ -992,9 +1010,11 @@
       <h3>What willy does to keep the risk small</h3>
       <ul>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>It only reads.</strong> It never sends, reacts, marks as read or joins anything.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Claude gets no tools.</strong> A message that says &ldquo;do this&rdquo; is just text to summarise.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>The model gets no tools.</strong> A message that says &ldquo;do this&rdquo; is just text to summarise.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Links are checked.</strong> willy removes any link from the brief that wasn&rsquo;t really shared in your chats, and lists messages that tried to instruct the AI under &ldquo;Heads-up&rdquo;.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Voice notes stay home.</strong> They are turned into text on your computer.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Passwords go in your keychain.</strong> Email passwords and Notion tokens are never kept in willy&rsquo;s settings file.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Passwords go in your keychain.</strong> Email passwords, Notion tokens and API keys are never kept in willy&rsquo;s settings file.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Local means local.</strong> With a model on your computer, willy refuses to send messages anywhere else, even if a setting is changed later.</span></li>
       </ul>
     </div>
   </div>
@@ -1015,7 +1035,8 @@
       <ul>
         <li>A Mac with macOS 15 or newer, Linux, or Windows 10 or 11.</li>
         <li>WhatsApp on your phone.</li>
-        <li><a href="https://code.claude.com/docs">Claude Code</a>, signed in with your Claude subscription.</li>
+        <li><a href="https://code.claude.com/docs">Claude Code</a>, signed in with your Claude subscription, to run the setup.</li>
+        <li>For the private way: <a href="https://lmstudio.ai">LM Studio</a>, <a href="https://ollama.com">Ollama</a> or <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, and about 8 GB of free memory. Setup can help.</li>
       </ul>
     </div>
 
@@ -1071,6 +1092,7 @@
           <dt><code>willy run --now --hours 72</code></dt><dd>Catch up on the last three days.</dd>
           <dt><code>willy doctor</code></dt><dd>Check everything and say what to fix.</dd>
           <dt><code>willy schedule uninstall</code></dt><dd>Stop the background jobs.</dd>
+          <dt><code>brew upgrade willy wacli</code></dt><dd>Get the newest version. Or run <code>/willy:willy-setup</code> again, which offers it. Your settings carry over.</dd>
         </dl>
       </div>
       <div class="after-col">
@@ -1098,7 +1120,7 @@
   </div>
   <div class="wrap foot-text">
     <p class="foot-big">See you at 6:00.</p>
-    <p>Built on <a href="https://github.com/openclaw/wacli">wacli</a> and <a href="https://github.com/tulir/whatsmeow">whatsmeow</a>, <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a> and <a href="https://code.claude.com/docs">Claude Code</a>. willy is not affiliated with WhatsApp or Meta.</p>
+    <p>Built on <a href="https://github.com/openclaw/wacli">wacli</a> and <a href="https://github.com/tulir/whatsmeow">whatsmeow</a>, <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>, and <a href="https://code.claude.com/docs">Claude Code</a> or a model server such as <a href="https://lmstudio.ai">LM Studio</a>, <a href="https://ollama.com">Ollama</a> or <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>. willy is not affiliated with WhatsApp or Meta.</p>
     <p>Jot, Moxie, Willy and the Pinglings are original characters drawn for this page. Every name and message shown here is made up.</p>
     <p><a href="https://github.com/agentic-incubator/willy">Source on GitHub</a> · <a href="https://github.com/agentic-incubator/willy/blob/main/LICENSE">MIT licence</a> · Fonts: Titan One and Nunito, under the <a href="https://openfontlicense.org">SIL Open Font License</a></p>
   </div>

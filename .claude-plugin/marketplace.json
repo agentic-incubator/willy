@@ -5,7 +5,7 @@
     {
       "name": "willy",
       "source": "./",
-      "description": "A daily brief of your WhatsApp, written by Claude. Read-only."
+      "description": "A daily brief of your WhatsApp, written by the AI you choose. Read-only."
     }
   ]
 }

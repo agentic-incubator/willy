@@ -6,7 +6,7 @@
 [![Go 1.26+](https://img.shields.io/badge/go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**A daily brief of your WhatsApp, written by Claude.** Every morning willy reads the last 24 hours of your
+**A daily brief of your WhatsApp, written by the AI you choose.** Every morning willy reads the last 24 hours of your
 1:1 chats, groups, Communities and Channels from a private copy on your own computer, and hands you one
 organized page: what needs you, dates and deadlines, what each group talked about, voice notes as text, and
 every link that was shared. It only ever reads. It never sends a message.
@@ -27,6 +27,9 @@ every link that was shared. It only ever reads. It never sends a message.
 - **Links shared**, deduplicated, with who shared them where.
 - Delivered as a **Markdown** file (default), a styled **HTML** page, an **email** to yourself,
   an **Obsidian** note, or a **Notion** page. Pick any mix.
+- Written by **Claude** through your subscription (the default), by **a model on your own computer**
+  (LM Studio, Ollama or llama.cpp) so nothing leaves it, or by another provider's API. See
+  [choosing who writes the brief](docs/engines.md).
 - At **6:00 AM** your time by default. If your computer was asleep at that time, the brief runs when it
   wakes, and still covers the 24 hours up to 6:00 AM.
 
@@ -37,7 +40,8 @@ You need:
 - A Mac with macOS 15 or newer, Linux, or Windows 10 or 11. Windows is new: it passes the automatic
   install checks, but hasn't had much real-world use yet.
 - WhatsApp on your phone.
-- [Claude Code](https://code.claude.com/docs), signed in with your Claude subscription.
+- [Claude Code](https://code.claude.com/docs), signed in with your Claude subscription. It runs setup, and
+  writes the brief unless you [choose a model on your computer](docs/engines.md) instead.
 
 ### The easy way: let Claude do it
 
@@ -86,6 +90,8 @@ willy run --now --dry-run          # try it
 | `willy run --now` | Write and deliver a brief for the last 24 hours, now |
 | `willy run --now --hours 72` | Catch up on the last three days |
 | `willy doctor` | Check everything and say what to fix |
+| `willy engine show` | Who writes the brief, and where your messages go; switch with `willy engine use` ([guide](docs/engines.md)) |
+| `willy engine test` | Write a brief from a made-up day, to check the model works |
 | `willy config show` | See your settings; change them with `willy config set` or `/willy:willy-config` |
 | `willy secret set email-password` | Save the email app password (or `notion-token`) in your keychain |
 | `willy schedule show` | See when the jobs run |
@@ -104,9 +110,15 @@ willy run --now --dry-run          # try it
 
 - Your messages are copied to a database on your computer, in wacli's store. It stays there until you
   delete it (it's capped at 4 GB by default).
-- Each morning, the last 24 hours of message text and voice-note transcripts go to Anthropic through your
-  own Claude subscription, to write the brief. That includes other people's messages in your groups.
-  Claude runs with no tools, so text inside a message can't make it do anything.
+- Each morning, the last 24 hours of message text and voice-note transcripts go to the model that writes
+  the brief. That includes other people's messages in your groups. By default that's Anthropic, through
+  your own Claude subscription.
+- **To keep everything on your computer**, use a local model: `willy engine use ollama` (or `lmstudio`,
+  `llamacpp`). willy then refuses to send messages anywhere else. See [choosing who writes the brief](docs/engines.md).
+- Whichever model you use, it gets no tools, so text inside a message can't make it do anything.
+- willy then checks the brief itself. Any link that wasn't really shared in your chats is removed, so a
+  message can't slip a fake link into your brief. Messages that look like attempts to instruct the AI
+  ("ignore previous instructions") are listed under **Heads-up** at the end, so you know someone tried.
 - The brief goes only where you send it. Email and Notion copies live in those services.
 - Email passwords and Notion tokens are kept in the macOS Keychain or the Linux Secret Service
   (`secret-tool`), never in willy's config file.
@@ -114,7 +126,7 @@ willy run --now --dry-run          # try it
 ## How it works
 
 <p align="center">
-  <img src="assets/how-it-works.svg" width="880" alt="Your phone stays linked to wacli, which copies WhatsApp to a private store on your computer all day. Every morning at 6 AM willy reads the last 24 hours from that store, read-only, grouped by Community, group, 1:1 chat and Channel, and turns voice notes into text on your computer with whisper.cpp. Claude, with no tools, writes the brief, and willy delivers it as Markdown, HTML, email, Obsidian or Notion. willy never sends anything.">
+  <img src="assets/how-it-works.svg" width="880" alt="Your phone stays linked to wacli, which copies WhatsApp to a private store on your computer all day. Every morning at 6 AM willy reads the last 24 hours from that store, read-only, grouped by Community, group, 1:1 chat and Channel, and turns voice notes into text on your computer with whisper.cpp. An AI model with no tools (Claude by default, or one on your own computer) writes the brief, and willy delivers it as Markdown, HTML, email, Obsidian or Notion. willy never sends anything.">
 </p>
 
 ## Good to know
@@ -133,6 +145,23 @@ willy run --now --dry-run          # try it
 - **It doesn't hammer WhatsApp.** One quiet connection stays open, like WhatsApp Desktop, and the daily
   brief only reads the copy on your computer. See
   [how often willy talks to WhatsApp](docs/how-willy-talks-to-whatsapp.md).
+
+## Upgrade
+
+1. **The program.** With Homebrew: `brew update && brew upgrade willy wacli`. With mise: `mise upgrade`.
+   Otherwise, run `/willy:willy-setup` again: it finds the old version and offers the new one.
+2. **The Claude Code skills.** In a terminal:
+   ```sh
+   claude plugin marketplace update willy
+   claude plugin update willy@willy
+   ```
+   Then restart Claude Code.
+3. **Check it.** `willy version` shows the new version and `willy doctor` checks everything. Your settings
+   and the background jobs carry over. If you installed willy somewhere new, run `willy schedule install`
+   so the jobs use it.
+
+New features are off until you choose them: an upgrade never changes who writes your brief. The
+[changelog](CHANGELOG.md) lists what's new.
 
 ## Uninstall
 

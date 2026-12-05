@@ -11,17 +11,21 @@ private messages, so these rules come first.
 - **Commit real data.** No real messages, names, phone numbers, chat names, briefs or screenshots, in code,
   tests, fixtures, issues or docs. Fixtures are made up (`internal/collect/testdata/`).
 - **Store secrets in the config file.** Credentials go to the OS keychain (`internal/secret`).
-- **Give Claude tools.** The brief runs `claude -p --tools "" --strict-mcp-config`: message text is
-  untrusted input and Claude must only be able to answer with Markdown.
+- **Give the model tools.** Message text is untrusted input: whichever engine writes the brief must only be
+  able to answer with Markdown. Claude Code runs `claude -p --tools "" --strict-mcp-config`; the API engine
+  sends only `model`, `messages`, `temperature` and `stream` (`TestAPIRequestHasNoTools`). Don't add an
+  engine that can't be shown, by a test, to have every tool off. See `docs/engines.md`.
+- **Weaken local-only.** When `engine.local_only` is on, nothing may send message text off the computer.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `cmd/willy` | The CLI: run, collect, config, secret, schedule, model, doctor |
+| `cmd/willy` | The CLI: run, collect, config, secret, engine, schedule, model, doctor |
 | `internal/wacli` | Reads wacli's JSON CLI |
 | `internal/collect` | Pure: raw messages to the bundle (grouping, Communities, links, mentions) |
-| `internal/brief` | Runs Claude Code headless with `prompt.md` |
+| `internal/brief` | Writes the brief with `prompt.md`: Claude Code headless, or an OpenAI-compatible API (local or cloud); splits big days for small context windows |
+| `internal/guard` | Checks the written brief in Go: removes links that weren't shared, lists messages that looked like instructions to the AI |
 | `internal/render` | Markdown subset to a styled, self-contained HTML page |
 | `internal/deliver` | Markdown, HTML, email, Obsidian, Notion |
 | `internal/schedule` | launchd, systemd user units, Task Scheduler |

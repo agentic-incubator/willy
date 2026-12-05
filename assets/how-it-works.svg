@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title id="t">How willy works</title>
-  <desc id="d">Your phone stays linked to wacli, which copies WhatsApp to a private store on your computer all day. At 6 AM willy reads the last 24 hours from that store, read-only, groups it by Community, group, 1:1 chat and Channel, and turns voice notes into text on your computer with whisper.cpp. Claude, with no tools, writes the brief, and willy delivers it as Markdown, HTML, email, Obsidian or Notion. Nothing is ever sent to WhatsApp.</desc>
+  <desc id="d">Your phone stays linked to wacli, which copies WhatsApp to a private store on your computer all day. At 6 AM willy reads the last 24 hours from that store, read-only, groups it by Community, group, 1:1 chat and Channel, and turns voice notes into text on your computer with whisper.cpp. An AI model with no tools (Claude by default, or one on your own computer) writes the brief, and willy delivers it as Markdown, HTML, email, Obsidian or Notion. Nothing is ever sent to WhatsApp.</desc>
   <style>
     :root {
       --bg: #ffffff; --card: #f6f8fa; --edge: #d0d7de; --text: #1f2328; --muted: #59636e;
@@ -153,12 +153,12 @@
     <circle class="dot-o mover" r="3.5"><animateMotion dur="1.6s" repeatCount="indefinite" path="M262 315 H 328"/></circle>
   </g>
 
-  <!-- ⑥ Claude, no tools -->
+  <!-- ⑥ the model, no tools -->
   <g class="s s7 g-orange">
     <rect class="card" x="330" y="254" width="220" height="122" rx="12"/>
     <rect class="soft" x="348" y="270" width="34" height="34" rx="9" stroke-width="1.4"/>
     <path class="accent" d="M365 276l2.6 7.2 7.2 2.6-7.2 2.6-2.6 7.2-2.6-7.2-7.2-2.6 7.2-2.6z"/>
-    <text class="title" x="394" y="285">Claude writes</text>
+    <text class="title" x="394" y="285">AI writes</text>
     <text class="sub" x="394" y="302">your brief</text>
     <text class="sub" x="348" y="328">Your own subscription.</text>
     <text class="sub" x="348" y="346">No tools: text in a message</text>

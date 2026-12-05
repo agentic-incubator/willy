@@ -93,3 +93,21 @@ func run(cmd *exec.Cmd) error {
 	}
 	return nil
 }
+
+// Known reports whether name is a secret willy uses: the email password, the Notion token, or an API key
+// for a model provider (anything ending in -api-key, such as xai-api-key).
+func Known(name string) bool {
+	if name == EmailPassword || name == NotionToken {
+		return true
+	}
+	base, ok := strings.CutSuffix(name, "-api-key")
+	if !ok || base == "" {
+		return false
+	}
+	for _, r := range base {
+		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '-' {
+			return false
+		}
+	}
+	return true
+}
