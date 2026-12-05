@@ -148,9 +148,8 @@ willy run --now --dry-run          # try it
 
 ## Upgrade
 
-1. **The program.** With Homebrew: `brew update && brew upgrade willy wacli`. On a workstation-steward
-   machine: `steward config sync --apply`. Otherwise, run `/willy:willy-setup` again: it finds the old
-   version and offers the new one.
+1. **The program.** With Homebrew: `brew update && brew upgrade willy wacli`. With mise: `mise upgrade`.
+   Otherwise, run `/willy:willy-setup` again: it finds the old version and offers the new one.
 2. **The Claude Code skills.** In a terminal:
    ```sh
    claude plugin marketplace update willy

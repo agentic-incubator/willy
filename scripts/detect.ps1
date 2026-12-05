@@ -32,7 +32,6 @@ $result = [ordered]@{
   timezone   = (Get-TimeZone).Id
   homebrew   = @{ present = $false; path = '' }
   mise       = @{ present = [bool](Tool 'mise'); path = (Tool 'mise') }
-  steward    = @{ present = [bool](Tool 'steward'); path = (Tool 'steward') }
   wacli      = [ordered]@{
     present = [bool]$wacli; path = $wacli; version = (Version $wacli)
     authenticated = $doctor['AUTHENTICATED']; session_revoked = $doctor['SESSION_REVOKED']

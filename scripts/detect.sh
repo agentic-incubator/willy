@@ -61,7 +61,6 @@ source_of() {
 
 brew_path=$(tool_path brew)
 mise_path=$(tool_path mise)
-steward_path=$(tool_path steward)
 
 wacli_path=$(tool_path wacli)
 wacli_version=""
@@ -145,7 +144,6 @@ cat <<EOF
   "timezone": $(json_str "$tz"),
   "homebrew": {"present": $(bool "$brew_path"), "path": $(json_str "$brew_path")},
   "mise": {"present": $(bool "$mise_path"), "path": $(json_str "$mise_path")},
-  "steward": {"present": $(bool "$steward_path"), "path": $(json_str "$steward_path")},
   "wacli": {
     "present": $(bool "$wacli_path"), "path": $(json_str "$wacli_path"), "source": $(json_str "$(source_of "$wacli_path")"),
     "version": $(json_str "$wacli_version"), "authenticated": $(json_str "$wacli_auth"),

@@ -19,7 +19,7 @@ description: Check that willy's daily WhatsApp brief is healthy and fix what isn
 | brief engine: API key refused or not set | Have them run `willy secret set <preset>-api-key` in their own terminal |
 | "ran out of room" | The local model's context window is too small for the day: lower `engine.context_tokens` (willy then writes in more, smaller parts) or raise the server's context length |
 | Claude Code missing or not signed in | Run `claude` once and sign in. For background runs that still fail, `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN`. |
-| Voice transcription | `brew install ffmpeg whisper-cpp` (or the steward route), then `willy model download` |
+| Voice transcription | `brew install ffmpeg whisper-cpp` (or their own tool manager), then `willy model download` |
 | Email or Notion | `/willy-config` |
 | Last brief older than a day | Look at the brief job's log, then run `willy run --now` to see the error directly |
 
