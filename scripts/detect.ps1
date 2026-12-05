@@ -32,7 +32,6 @@ $result = [ordered]@{
   timezone   = (Get-TimeZone).Id
   homebrew   = @{ present = $false; path = '' }
   mise       = @{ present = [bool](Tool 'mise'); path = (Tool 'mise') }
-  steward    = @{ present = [bool](Tool 'steward'); path = (Tool 'steward') }
   wacli      = [ordered]@{
     present = [bool]$wacli; path = $wacli; version = (Version $wacli)
     authenticated = $doctor['AUTHENTICATED']; session_revoked = $doctor['SESSION_REVOKED']
@@ -40,6 +39,10 @@ $result = [ordered]@{
     store = $store; store_exists = (Test-Path $store)
   }
   claude     = @{ present = [bool](Tool 'claude'); path = (Tool 'claude'); version = (Version (Tool 'claude')) }
+  local_models = @{
+    ollama = [bool](Tool 'ollama'); lmstudio_cli = [bool]((Tool 'lms') -or (Test-Path (Join-Path $HOME '.lmstudio\bin\lms.exe')))
+    lmstudio_app = (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\LM Studio')); llama_server = [bool](Tool 'llama-server')
+  }
   ffmpeg     = @{ present = [bool](Tool 'ffmpeg'); path = (Tool 'ffmpeg') }
   whisper    = @{ present = [bool]$whisper; path = $whisper }
   willy      = @{ present = [bool](Tool 'willy'); path = (Tool 'willy'); config = (Join-Path $configDir 'config.toml'); config_exists = (Test-Path (Join-Path $configDir 'config.toml')) }
