@@ -61,6 +61,8 @@ type Message struct {
 	Edited      bool   `json:"edited,omitempty"`
 	IsReply     bool   `json:"is_reply,omitempty"`
 	MentionsYou bool   `json:"mentions_you,omitempty"`
+	// LooksLikeInstructions marks text that seems to address an AI ("ignore previous instructions").
+	LooksLikeInstructions bool `json:"looks_like_instructions,omitempty"`
 }
 
 // Link is a URL shared in the window.
@@ -158,6 +160,7 @@ func Build(in Input) Bundle {
 			Edited:     m.Edited,
 			IsReply:    m.QuotedMsgID != "",
 		}
+		msg.LooksLikeInstructions = LooksLikeInstructions(text) || LooksLikeInstructions(transcript)
 		if !m.FromMe && mention != nil && (mention.MatchString(text) || mention.MatchString(transcript)) {
 			msg.MentionsYou = true
 			c.MentionsYou++
