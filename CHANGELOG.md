@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/agentic-incubator/willy/compare/v0.3.0...v0.3.1) (2026-12-05)
+
+
+### 📚 Documentation
+
+* give Jot and Moxie feelings that change with the story ([#21](https://github.com/agentic-incubator/willy/issues/21)) ([e846493](https://github.com/agentic-incubator/willy/commit/e846493a125daf8b28dc99a50a96fe84cf90cf57))
+
 ## [0.3.0](https://github.com/agentic-incubator/willy/compare/v0.2.2...v0.3.0) (2026-12-05)
 
 
