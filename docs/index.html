@@ -75,8 +75,10 @@
     </g>
     <g class="jot-body">
       <!-- far arm -->
-      <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
-      <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+      <g class="jot-far">
+        <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+      </g>
       <!-- scarf tail -->
       <path class="k jot-tail" d="M52 154C32 154 14 164 4 184L22 192C28 178 40 170 58 170Z" fill="#FFD23F"/>
       <!-- antennae -->
@@ -112,15 +114,26 @@
         <path class="k" stroke-width="5" d="M82 124Q100 130 118 124Q112 146 100 146Q88 146 82 124Z" fill="#5B1A3B"/>
         <path d="M92 139Q100 133 108 139Q104 144 100 144Q96 144 92 139Z" fill="#FF7A9A"/>
       </g>
-      <g class="jot-fret">
-        <path class="k" stroke-width="5" d="M82 134q4.5 -8 9 0t9 0t9 0t9 0" fill="none"/>
-        <path d="M150 62q7 10 0 16q-7 -6 0 -16Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3"/>
+      <!-- more excited: a bigger grin and stars for eyes -->
+      <g class="jot-grin">
+        <path class="k" stroke-width="5" d="M76 120Q100 130 124 120Q118 154 100 154Q82 154 76 120Z" fill="#5B1A3B"/>
+        <path d="M88 145Q100 136 112 145Q107 151 100 151Q93 151 88 145Z" fill="#FF7A9A"/>
+      </g>
+      <g class="jot-stars">
+        <path class="jot-star" d="M82 86L85.5 95L95 95.5L87.6 101.5L90.2 111L82 105.6L73.8 111L76.4 101.5L69 95.5L78.5 95Z" fill="#FFD23F" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+        <path class="jot-star" d="M118 86L121.5 95L131 95.5L123.6 101.5L126.2 111L118 105.6L109.8 111L112.4 101.5L105 95.5L114.5 95Z" fill="#FFD23F" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
       </g>
       <!-- waving arm -->
       <g class="jot-wave">
         <path d="M40 130C22 122 12 102 14 84" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
         <path d="M40 130C22 122 12 102 14 84" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
         <circle class="k" stroke-width="5" cx="14" cy="80" r="10" fill="#53D8E8"/>
+      </g>
+      <!-- the other arm goes up too -->
+      <g class="jot-wave-b">
+        <path d="M160 130C178 122 188 102 186 84" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M160 130C178 122 188 102 186 84" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+        <circle class="k" stroke-width="5" cx="186" cy="80" r="10" fill="#53D8E8"/>
       </g>
       <!-- letter bag -->
       <rect class="k" x="154" y="176" width="40" height="30" rx="7" fill="#FFF1D0"/>
@@ -157,11 +170,13 @@
       <path class="k" d="M53 196Q130 216 207 196L208 212Q130 234 52 212Z" fill="#3A2466"/>
       <rect class="k" stroke-width="5" x="117" y="206" width="26" height="20" rx="5" fill="#FFD23F"/>
       <!-- face -->
-      <g class="eyes">
+      <g class="eyes mox-eyes">
         <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="19" ry="17" fill="#fff"/>
         <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="19" ry="17" fill="#fff"/>
-        <circle cx="109" cy="108" r="7.5" fill="var(--ink)"/>
-        <circle cx="151" cy="108" r="7.5" fill="var(--ink)"/>
+        <g class="mox-look">
+          <circle cx="109" cy="108" r="7.5" fill="var(--ink)"/>
+          <circle cx="151" cy="108" r="7.5" fill="var(--ink)"/>
+        </g>
         <path class="k" stroke-width="5" d="M85 102A19 17 0 0 1 123 102Z" fill="#8E6BE8"/>
         <path class="k" stroke-width="5" d="M137 102A19 17 0 0 1 175 102Z" fill="#8E6BE8"/>
       </g>
@@ -177,6 +192,76 @@
         <path class="k" d="M104 138Q130 160 158 136" fill="none"/>
         <path class="k" stroke-width="4" d="M142 144L147 134L152 141Z" fill="#fff"/>
       </g>
+      <!-- Moxie's moods, one layer each; the story turns them on in order -->
+      <g class="mox-fume">
+        <path class="k" stroke-width="9" d="M82 80L126 96" fill="none"/>
+        <path class="k" stroke-width="9" d="M134 96L180 76" fill="none"/>
+        <path class="k" d="M104 152Q130 132 158 150" fill="none"/>
+        <path class="k" stroke-width="4" d="M144 143L149 132L154 144Z" fill="#fff"/>
+        <g class="mox-steam">
+          <path class="k" stroke-width="4.5" d="M22 46a12 12 0 0 1 6 -20a16 16 0 0 1 28 -4a12 12 0 0 1 12 22Z" fill="#fff"/>
+          <path class="k" stroke-width="4.5" d="M238 46a12 12 0 0 0 -6 -20a16 16 0 0 0 -28 -4a12 12 0 0 0 -12 22Z" fill="#fff"/>
+        </g>
+      </g>
+      <g class="mox-worry">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="20" ry="22" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="20" ry="22" fill="#fff"/>
+        <circle cx="106" cy="106" r="5" fill="var(--ink)"/>
+        <circle cx="154" cy="106" r="5" fill="var(--ink)"/>
+        <path class="k" stroke-width="7" d="M84 82Q100 76 120 66" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 66Q160 76 176 82" fill="none"/>
+        <path class="k" stroke-width="5" d="M106 150q6 -8 12 0t12 0t12 0t12 0" fill="none"/>
+        <path d="M198 64q9 13 0 20q-9 -7 0 -20Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3.5"/>
+        <path d="M62 70q8 11 0 17q-8 -6 0 -17Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3.5"/>
+      </g>
+      <g class="mox-cry">
+        <path class="k" stroke-width="7" d="M88 96L116 106L88 116" fill="none"/>
+        <path class="k" stroke-width="7" d="M172 96L144 106L172 116" fill="none"/>
+        <path class="k" stroke-width="7" d="M84 82Q100 78 120 68" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 68Q160 78 176 82" fill="none"/>
+        <path class="k" stroke-width="5" d="M100 136Q130 124 160 136Q156 176 130 176Q104 176 100 136Z" fill="#5B1A3B"/>
+        <path d="M112 166Q130 154 148 166Q140 173 130 173Q120 173 112 166Z" fill="#FF7A9A"/>
+      </g>
+      <g class="mox-sniff">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="20" ry="20" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="20" ry="20" fill="#fff"/>
+        <circle cx="111" cy="104" r="10" fill="var(--ink)"/>
+        <circle cx="163" cy="104" r="10" fill="var(--ink)"/>
+        <circle cx="114" cy="99" r="3.5" fill="#fff"/>
+        <circle cx="166" cy="99" r="3.5" fill="#fff"/>
+        <path d="M88 114Q104 126 120 114" fill="none" stroke="#53D8E8" stroke-width="5" stroke-linecap="round"/>
+        <path d="M140 114Q156 126 172 114" fill="none" stroke="#53D8E8" stroke-width="5" stroke-linecap="round"/>
+        <path class="k" stroke-width="7" d="M86 78Q102 74 120 72" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 72Q158 74 174 78" fill="none"/>
+        <path class="k" stroke-width="5" d="M116 150Q130 143 144 150" fill="none"/>
+        <path d="M84 128q7 10 0 15q-7 -5 0 -15Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3"/>
+      </g>
+      <g class="mox-grin">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="19" ry="19" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="19" ry="19" fill="#fff"/>
+        <circle cx="110" cy="105" r="8.5" fill="var(--ink)"/>
+        <circle cx="162" cy="105" r="8.5" fill="var(--ink)"/>
+        <circle cx="113" cy="101" r="3" fill="#fff"/>
+        <circle cx="165" cy="101" r="3" fill="#fff"/>
+        <path class="k" stroke-width="7" d="M86 76Q104 66 120 74" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 74Q156 66 174 76" fill="none"/>
+        <ellipse cx="78" cy="134" rx="11" ry="7" fill="#FF8FB0" opacity=".8"/>
+        <ellipse cx="182" cy="134" rx="11" ry="7" fill="#FF8FB0" opacity=".8"/>
+        <path class="k" stroke-width="5" d="M106 136Q130 142 154 136Q150 162 130 162Q110 162 106 136Z" fill="#5B1A3B"/>
+        <path d="M118 155Q130 148 142 155Q136 160 130 160Q124 160 118 155Z" fill="#FF7A9A"/>
+        <path class="k" stroke-width="3.5" d="M138 139L142 147L146 139Z" fill="#fff"/>
+      </g>
+      <g class="mox-joy">
+        <path class="k" stroke-width="7" d="M88 110Q104 88 120 110" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 110Q156 88 172 110" fill="none"/>
+        <path class="k" stroke-width="7" d="M86 74Q104 62 120 70" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 70Q156 62 174 74" fill="none"/>
+        <ellipse cx="78" cy="130" rx="12" ry="8" fill="#FF8FB0" opacity=".85"/>
+        <ellipse cx="182" cy="130" rx="12" ry="8" fill="#FF8FB0" opacity=".85"/>
+        <path class="k" stroke-width="5" d="M96 130Q130 140 164 130Q160 178 130 178Q100 178 96 130Z" fill="#5B1A3B"/>
+        <path d="M110 166Q130 152 150 166Q142 175 130 175Q118 175 110 166Z" fill="#FF7A9A"/>
+        <path class="k" stroke-width="3.5" d="M140 134L145 145L150 133Z" fill="#fff"/>
+      </g>
       <!-- arms -->
       <g class="mox-arm-a">
         <path d="M60 118C30 126 22 158 34 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
@@ -189,6 +274,43 @@
         <path d="M200 118C232 128 238 160 224 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
         <circle class="k" cx="222" cy="190" r="21" fill="#B79CFF"/>
         <path d="M212 184v10M222 182v12M232 184v10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <!-- arms crossed (fed up) -->
+      <g class="mox-cross">
+        <path d="M64 124C60 184 118 194 174 178" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M64 124C60 184 118 194 174 178" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="178" cy="176" r="18" fill="#B79CFF"/>
+        <path d="M196 124C200 190 140 198 88 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M196 124C200 190 140 198 88 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="84" cy="182" r="18" fill="#B79CFF"/>
+      </g>
+      <!-- hands on cheeks (it's all too much) -->
+      <g class="mox-clutch">
+        <path d="M62 168C32 166 32 136 56 128" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M62 168C32 166 32 136 56 128" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="66" cy="128" r="19" fill="#B79CFF"/>
+        <path d="M198 168C228 166 228 136 204 128" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M198 168C228 166 228 136 204 128" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="194" cy="128" r="19" fill="#B79CFF"/>
+      </g>
+      <!-- arms up (hooray) -->
+      <g class="mox-cheer">
+        <g class="mox-cheer-a">
+          <path d="M62 120C34 112 22 82 30 52" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+          <path d="M62 120C34 112 22 82 30 52" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+          <circle class="k" cx="30" cy="46" r="20" fill="#B79CFF"/>
+        </g>
+        <g class="mox-cheer-b">
+          <path d="M198 120C226 112 238 82 230 52" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+          <path d="M198 120C226 112 238 82 230 52" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+          <circle class="k" cx="230" cy="46" r="20" fill="#B79CFF"/>
+        </g>
+      </g>
+      <!-- crying a river -->
+      <g class="mox-tears">
+        <path d="M90 104C66 74 26 84 16 130C8 170 12 226 14 268M170 104C194 74 234 84 244 130C252 170 248 226 246 268" fill="none" stroke="var(--ink)" stroke-width="19" stroke-linecap="round"/>
+        <path d="M90 104C66 74 26 84 16 130C8 170 12 226 14 268M170 104C194 74 234 84 244 130C252 170 248 226 246 268" fill="none" stroke="#8FE3F7" stroke-width="11" stroke-linecap="round"/>
+        <path class="mox-tearflow" d="M90 104C66 74 26 84 16 130C8 170 12 226 14 268M170 104C194 74 234 84 244 130C252 170 248 226 246 268" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 22" opacity=".9"/>
       </g>
     </g>
   </symbol>
@@ -503,8 +625,14 @@
     </div>
 
     <div class="duo">
+      <svg class="river" viewBox="0 0 600 60" preserveAspectRatio="none"><path class="river-water" d="M10 30C10 14 90 6 180 10S330 4 430 8S590 14 590 30S510 54 420 52S260 58 160 54S10 46 10 30Z"/><path class="river-ripple" d="M70 26Q120 18 170 26M250 22Q310 14 370 22M430 28Q480 20 530 28M140 42Q200 36 260 42M340 42Q400 36 460 42"/></svg>
       <svg class="actor a-moxie" viewBox="0 0 260 280"><use href="#moxie"/></svg>
+      <p class="tag tag-moxie"><b>Moxie</b><span>Hmph.</span></p>
+      <p class="tag tag-jot"><b>Jot</b><span>Hi, hi, hi!</span></p>
       <div class="jot-holder">
+        <svg class="jot-spark js-1" viewBox="0 0 40 40"><use href="#spark"/></svg>
+        <svg class="jot-spark js-2" viewBox="0 0 40 40"><use href="#spark"/></svg>
+        <svg class="jot-spark js-3" viewBox="0 0 40 40"><use href="#spark"/></svg>
         <svg class="actor a-jot" viewBox="0 0 200 250"><use href="#jot"/></svg>
         <svg class="jot-page" viewBox="0 0 60 76"><rect class="k" stroke-width="5" x="4" y="4" width="52" height="68" rx="5" fill="#FFF6E0"/><path d="M14 20h32M14 32h28M14 44h32M14 56h20" fill="none" stroke="#1D1238" stroke-width="4" stroke-linecap="round" opacity=".5"/></svg>
       </div>
@@ -1114,7 +1242,7 @@
   <div class="foot-scene" aria-hidden="true">
     <div class="foot-beam"></div>
     <svg class="actor a-willy" viewBox="0 0 300 500"><use href="#willy"/></svg>
-    <svg class="actor a-moxie" viewBox="0 0 260 280" style="--msmile:1"><use href="#moxie"/></svg>
+    <svg class="actor a-moxie" viewBox="0 0 260 280" style="--m-grump:0;--m-eyes:0;--m-grin:1"><use href="#moxie"/></svg>
     <svg class="actor a-jot is-waving" viewBox="0 0 200 250"><use href="#jot"/></svg>
     <svg class="foot-hill" viewBox="0 0 1600 200" preserveAspectRatio="none"><path class="hill" d="M0 80C300 20 600 10 800 40S1300 90 1600 40V200H0Z"/></svg>
   </div>

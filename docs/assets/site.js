@@ -119,7 +119,7 @@
     }
 
     const front = $('.horde[data-row="front"]');
-    (few ? [2, 99] : [3, 25, 79, 98]).forEach((x) => front.append(makePing({
+    (few ? [-7, 99] : [3, 25, 79, 98]).forEach((x) => front.append(makePing({
       face: pick(['shout', 'bang', 'at', 'dots']), skin: pick(SKINS), x, y: between(-14, -8), wave: 4, enter: 'rise', scale: between(0.9, 1.15),
     })));
   }
