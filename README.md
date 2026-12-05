@@ -146,6 +146,24 @@ willy run --now --dry-run          # try it
   brief only reads the copy on your computer. See
   [how often willy talks to WhatsApp](docs/how-willy-talks-to-whatsapp.md).
 
+## Upgrade
+
+1. **The program.** With Homebrew: `brew update && brew upgrade willy wacli`. On a workstation-steward
+   machine: `steward config sync --apply`. Otherwise, run `/willy:willy-setup` again: it finds the old
+   version and offers the new one.
+2. **The Claude Code skills.** In a terminal:
+   ```sh
+   claude plugin marketplace update willy
+   claude plugin update willy@willy
+   ```
+   Then restart Claude Code.
+3. **Check it.** `willy version` shows the new version and `willy doctor` checks everything. Your settings
+   and the background jobs carry over. If you installed willy somewhere new, run `willy schedule install`
+   so the jobs use it.
+
+New features are off until you choose them: an upgrade never changes who writes your brief. The
+[changelog](CHANGELOG.md) lists what's new.
+
 ## Uninstall
 
 ```sh

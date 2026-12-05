@@ -71,6 +71,12 @@ it must also work for background runs: see /willy-doctor if a test run says it i
 **Voice model**: if voice notes are wanted and whisper.cpp is present, run `willy model download` (about
 150 MB, multilingual). Offer `small` for better accuracy at about 500 MB.
 
+**Upgrading**: if willy is already installed, compare `willy version` with the latest release
+(https://github.com/agentic-incubator/willy/releases/latest). If it's older, offer `brew upgrade willy wacli`
+(or the steward route, or the release download). Settings and jobs carry over; run `willy schedule install`
+only if the program's path changed. Remind them to update the skills too:
+`claude plugin marketplace update willy` then `claude plugin update willy@willy`, in a terminal.
+
 After each install, re-run the detection script and confirm the tool is now found.
 
 ## Step 4: Pair WhatsApp
