@@ -130,6 +130,9 @@ willy run --now --dry-run          # try it
   If that happens, `willy doctor` says so, and `wacli auth` links again.
 - **It only reads.** There's no code in willy that sends, reacts, marks as read or joins anything, and a
   test checks that the scheduled jobs never send.
+- **It doesn't hammer WhatsApp.** One quiet connection stays open, like WhatsApp Desktop, and the daily
+  brief only reads the copy on your computer. See
+  [how often willy talks to WhatsApp](docs/how-willy-talks-to-whatsapp.md).
 
 ## Uninstall
 
