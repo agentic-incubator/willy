@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/agentic-incubator/willy/compare/v0.4.0...v0.4.1) (2026-12-06)
+
+
+### 📚 Documentation
+
+* explain chat filters, archived and muted chats, and token use ([#24](https://github.com/agentic-incubator/willy/issues/24)) ([6a22316](https://github.com/agentic-incubator/willy/commit/6a22316a409cd95b3c2c79e0fd512a4e027b4cda))
+
 ## [0.4.0](https://github.com/agentic-incubator/willy/compare/v0.3.0...v0.4.0) (2026-12-06)
 
 
