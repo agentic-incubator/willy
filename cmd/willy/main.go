@@ -133,6 +133,20 @@ func cmdRun(ctx context.Context, args []string, collectOnly bool) error {
 	if err != nil {
 		return fmt.Errorf("reading groups: %w", err)
 	}
+	filter := collect.Filter{
+		Include: c.Brief.IncludeChats, Exclude: c.Brief.ExcludeChats,
+		SkipArchived: c.Brief.SkipArchived, SkipMuted: c.Brief.SkipMuted,
+	}
+	if filter.Active() {
+		var left int
+		msgs, chats, left = filter.Apply(msgs, chats, groups, end)
+		if left > 0 {
+			logf("left out %d chat(s) that had messages, because of your include/exclude, archived and muted settings", left)
+		}
+		if left > 0 && len(msgs) == 0 {
+			logf("those settings left out every chat that had messages: check `willy config show`")
+		}
+	}
 	in := collect.Input{
 		Messages: msgs, Chats: chats, Groups: groups, Start: start, End: end, Location: time.Local,
 		MyNames: c.Brief.MyNames, MaxPerChat: c.Brief.MaxPerChat,

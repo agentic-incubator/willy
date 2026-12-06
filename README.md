@@ -97,6 +97,26 @@ willy run --now --dry-run          # try it
 | `willy schedule show` | See when the jobs run |
 | `willy schedule uninstall` | Stop the background jobs |
 
+## Choose which chats go in the brief
+
+By default every chat with new messages is read, including archived and muted ones. To leave some out:
+
+```sh
+willy config set brief.exclude_chats "*padel*, Old Reunion"   # never read these
+willy config set brief.include_chats "Family, Work*"          # or: read only these
+willy config set brief.skip_archived true                     # leave out chats you archived in WhatsApp
+willy config set brief.skip_muted true                        # leave out chats that are muted right now
+```
+
+- Names ignore capital letters, and `*` stands for any text, so `*padel*` covers every chat with "padel" in
+  its name. A name that is also a Community covers all the groups inside it.
+- `exclude_chats` wins over `include_chats`. Clear a list with an empty value: `willy config set brief.exclude_chats ""`.
+- Names with a comma in them can't be set from the command; put them in the settings file as a list.
+- Check what's left with `willy collect`, which prints what the model would read, without asking a model.
+
+Chats you leave out are never sent to the model, and willy never downloads their voice notes. They are
+still in wacli's copy on your computer, because the background sync stores everything.
+
 ## Where things live
 
 | What | Where |
@@ -111,7 +131,8 @@ willy run --now --dry-run          # try it
 - Your messages are copied to a database on your computer, in wacli's store. It stays there until you
   delete it (it's capped at 4 GB by default).
 - Each morning, the last 24 hours of message text and voice-note transcripts go to the model that writes
-  the brief. That includes other people's messages in your groups. By default that's Anthropic, through
+  the brief (minus any chats you [left out](#choose-which-chats-go-in-the-brief)). That includes other
+  people's messages in your groups. By default that's Anthropic, through
   your own Claude subscription.
 - **To keep everything on your computer**, use a local model: `willy engine use ollama` (or `lmstudio`,
   `llamacpp`). willy then refuses to send messages anywhere else. See [choosing who writes the brief](docs/engines.md).
