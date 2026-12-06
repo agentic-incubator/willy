@@ -1008,7 +1008,7 @@
         <div class="stop-text">
           <span class="stop-n">4</span>
           <h3>Willy reads the last 24 hours</h3>
-          <p>willy opens that store <strong>read-only</strong> and gathers the last 24 hours, grouped by Community, group, 1:1 chat and Channel.</p>
+          <p>willy opens that store <strong>read-only</strong> and gathers the last 24 hours, grouped by Community, group, 1:1 chat and Channel. It reads every chat by default, archived and muted ones too. You can <a href="#faq">leave chats out</a>, and then they never go to the model.</p>
         </div>
       </li>
       <li class="stop">
@@ -1022,7 +1022,7 @@
         <div class="stop-text">
           <span class="stop-n">5</span>
           <h3>Voice notes become text</h3>
-          <p>Voice notes are turned into text on your computer, with a program called whisper.cpp. The audio never leaves your computer.</p>
+          <p>Voice notes are turned into text on your computer, with a program called whisper.cpp. The audio never leaves your computer. Voice notes in chats you left out are never downloaded.</p>
         </div>
       </li>
       <li class="stop">
@@ -1114,12 +1114,12 @@
       <div class="warn-card">
         <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
         <h3>Message text goes to the model</h3>
-        <p>Each morning, the last 24 hours of message text and voice-note transcripts go to the model that writes the brief: Anthropic, through your Claude subscription, unless you choose otherwise. <strong>That includes other people&rsquo;s messages in your groups.</strong> To keep them on your computer, <a href="#private">use a local model</a>.</p>
+        <p>Each morning, the last 24 hours of message text and voice-note transcripts go to the model that writes the brief: Anthropic, through your Claude subscription, unless you choose otherwise. <strong>That includes other people&rsquo;s messages in your groups.</strong> To keep them on your computer, <a href="#private">use a local model</a>. To keep particular chats away from the model, <a href="#faq">leave them out</a>.</p>
       </div>
       <div class="warn-card">
         <span class="sign" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="k" d="M32 6L60 55H4Z" fill="#FFD23F"/><path d="M32 24v15" stroke="#1D1238" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#1D1238"/></svg></span>
         <h3>A copy of your messages is kept</h3>
-        <p>Your messages are copied to a database on your computer. It stays there until you delete it. The brief itself goes only where you send it, but email and Notion copies then live in those services.</p>
+        <p>Your messages are copied to a database on your computer. It stays there until you delete it, <strong>including chats you leave out of the brief</strong>: the copy is made before willy chooses anything. The brief itself goes only where you send it, but email and Notion copies then live in those services.</p>
       </div>
     </div>
 
@@ -1128,6 +1128,7 @@
       <ul>
         <li><strong>Your computer has to be on.</strong> Messages are copied while your computer is awake and signed in. If it was asleep, the morning brief can run before the copy has caught up. Run <code>willy run --now</code> a few minutes later for a complete one.</li>
         <li><strong>Your phone has to check in.</strong> WhatsApp signs out linked devices if your phone is offline for too long. If that happens, <code>willy doctor</code> says so, and <code>wacli auth</code> links again.</li>
+        <li><strong>On a Claude subscription, the brief uses your plan&rsquo;s allowance.</strong> Each brief counts toward your usage limits, next to anything else you do with Claude. If you hit a limit, willy says so instead of writing a brief. <code>willy usage</code> shows how many tokens your briefs use.</li>
         <li><strong>Channels can be patchy.</strong> wacli lists the Channels you follow, but it doesn&rsquo;t yet promise to copy their posts. If a Channel shows no posts, that&rsquo;s why.</li>
         <li><strong>Windows is new.</strong> It passes the automatic install checks, but hasn&rsquo;t had much real-world use yet.</li>
         <li><strong>Not official.</strong> willy is not affiliated with WhatsApp or Meta.</li>
@@ -1142,7 +1143,19 @@
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Links are checked.</strong> willy removes any link from the brief that wasn&rsquo;t really shared in your chats, and lists messages that tried to instruct the AI under &ldquo;Heads-up&rdquo;.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Voice notes stay home.</strong> They are turned into text on your computer.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Passwords go in your keychain.</strong> Email passwords, Notion tokens and API keys are never kept in willy&rsquo;s settings file.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>You choose which chats the model sees.</strong> Leave a group out and its messages never go to the model, and its voice notes are never downloaded.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>The token log holds numbers only.</strong> It records how many tokens a brief used, never a message, a name or a chat name.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Local means local.</strong> With a model on your computer, willy refuses to send messages anywhere else, even if a setting is changed later.</span></li>
+      </ul>
+    </div>
+
+    <div class="know" id="faq">
+      <h3>Questions people ask</h3>
+      <ul>
+        <li><strong>Can I leave some groups out?</strong> Yes. <code>willy config set brief.exclude_chats "*padel*"</code> leaves out every chat with &ldquo;padel&rdquo; in its name (<code>*</code> stands for any text). Or read only the chats you list, with <code>brief.include_chats</code>. Chats you leave out are never sent to the model, and their voice notes are never downloaded. They are still in the copy on your computer.</li>
+        <li><strong>Does it read archived or muted chats?</strong> Yes, unless you say otherwise. To skip them, run <code>willy config set brief.skip_archived true</code> and <code>willy config set brief.skip_muted true</code>. willy only knows what wacli has copied, so a chat you mute on your phone is noticed after the next sync.</li>
+        <li><strong>How many tokens does a busy day use?</strong> Tokens are the small pieces of text a model reads and writes. Every brief has a fixed part of roughly 4,000 to 5,000 tokens, then about one token for every three characters of message. As a rough guide, a day with a hundred or so chatty messages is usually 10,000 to 20,000 tokens in and about 1,000 out. <code>willy usage</code> shows your own numbers, per day, week, month, year and all time. On a Claude subscription they count toward your plan&rsquo;s limits. With another provider&rsquo;s API, that provider bills them. With a model on your computer they cost only your computer&rsquo;s time.</li>
+        <li><strong>Will WhatsApp ban me?</strong> It could. See the first warning above: willy only reads, and that is the lowest-risk way to use an unofficial client, but the risk is not zero. If it is the number you use for work, think about that before you link it.</li>
       </ul>
     </div>
   </div>
