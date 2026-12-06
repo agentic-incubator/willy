@@ -17,6 +17,7 @@ import (
 	"github.com/agentic-incubator/willy/internal/config"
 	"github.com/agentic-incubator/willy/internal/guard"
 	"github.com/agentic-incubator/willy/internal/secret"
+	"github.com/agentic-incubator/willy/internal/usage"
 )
 
 // sample is a made-up day used by `willy engine test`. Every name and message in it is invented.
@@ -221,7 +222,10 @@ func engineTest(ctx context.Context, c config.Config) error {
 	fmt.Fprintln(os.Stderr, "Engine:", engineSummary(c))
 	fmt.Fprintln(os.Stderr, "Writing a brief from a made-up day (no real messages)...")
 	start := time.Now()
+	meter := &brief.Meter{Model: w.Model}
+	w.Model = meter
 	md, err := w.Write(ctx, b)
+	recordUsage(c, usage.KindTest, start, b, 0, 0, meter, err == nil)
 	if err != nil {
 		return err
 	}

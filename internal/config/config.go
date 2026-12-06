@@ -42,6 +42,12 @@ type Config struct {
 	Email    Email    `toml:"email"`
 	Obsidian Obsidian `toml:"obsidian"`
 	Notion   Notion   `toml:"notion"`
+	Usage    Usage    `toml:"usage"`
+}
+
+// Usage controls the local log of tokens used (see `willy usage`).
+type Usage struct {
+	Track bool `toml:"track"` // keep a log of tokens, messages and timings per run; numbers only, never message text
 }
 
 type Brief struct {
@@ -160,6 +166,7 @@ func Default() Config {
 		Engine: Engine{Use: EngineClaudeCode, Preset: "claude-code"},
 		Claude: Claude{Path: "claude"},
 		Email:  Email{SMTPPort: 587},
+		Usage:  Usage{Track: true},
 		Obsidian: Obsidian{
 			Folder: "Daily Briefs",
 		},
@@ -373,6 +380,8 @@ func (c *Config) Set(key, value string) error {
 		c.Brief.SkipArchived, err = boolean()
 	case "brief.skip_muted":
 		c.Brief.SkipMuted, err = boolean()
+	case "usage.track":
+		c.Usage.Track, err = boolean()
 	case "wacli.path":
 		c.Wacli.Path = value
 	case "wacli.store":

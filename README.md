@@ -92,6 +92,7 @@ willy run --now --dry-run          # try it
 | `willy doctor` | Check everything and say what to fix |
 | `willy engine show` | Who writes the brief, and where your messages go; switch with `willy engine use` ([guide](docs/engines.md)) |
 | `willy engine test` | Write a brief from a made-up day, to check the model works |
+| `willy usage` | See how many tokens your briefs use: today, this week, this month, this year, all time |
 | `willy config show` | See your settings; change them with `willy config set` or `/willy:willy-config` |
 | `willy secret set email-password` | Save the email app password (or `notion-token`) in your keychain |
 | `willy schedule show` | See when the jobs run |
@@ -117,12 +118,37 @@ willy config set brief.skip_muted true                        # leave out chats 
 Chats you leave out are never sent to the model, and willy never downloads their voice notes. They are
 still in wacli's copy on your computer, because the background sync stores everything.
 
+## How many tokens does it use?
+
+Every brief adds one line to a small log on your computer, and `willy usage` adds it up:
+
+```sh
+willy usage                      # today, this week, this month, this year, all time, and a split by engine
+willy usage --by day             # one row per day (also: week, month, year; --last 30 for more rows)
+willy usage --json               # the same numbers for a spreadsheet or a script
+```
+
+- It works whichever engine writes the brief. On a **Claude subscription** there is no per-token bill:
+  the tokens count toward your plan's limits, and the **At API prices** column shows what the same use
+  would cost on the pay-per-token API. With a **paid API** the provider bills those tokens. With a
+  **local model** they cost nothing but your computer's time.
+- Claude Code and most API servers report their own token counts. When a server doesn't (some local ones),
+  willy estimates from the size of the messages and marks those figures with `~`.
+- Tokens in is everything the model read, including text its provider cached. Part of every brief is a fixed
+  cost (willy's instructions and Claude Code's own setup, roughly 4,000 tokens); the rest grows with how
+  many messages you got.
+- The log holds numbers only: the day, which engine and model, message and chat counts, token counts, how
+  long the model took. No messages, no names, no chat names, no briefs. It lives in
+  `~/.local/share/willy/usage.jsonl`. Delete it to start over, or turn it off with
+  `willy config set usage.track false`.
+
 ## Where things live
 
 | What | Where |
 |---|---|
 | Your briefs | `~/Documents/willy/YYYY-MM-DD.md` (and `.html`), or your Obsidian vault |
 | Settings | `~/.config/willy/config.toml` |
+| Token log | `~/.local/share/willy/usage.jsonl` (numbers only) |
 | WhatsApp copy | wacli's store: `~/.wacli` on a Mac, `~/.local/state/wacli` on Linux |
 | Logs | `~/Library/Logs/willy` on a Mac, `~/.local/state/willy/logs` on Linux |
 

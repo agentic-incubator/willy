@@ -1,6 +1,7 @@
 package config
 
 import (
+	"os"
 	"strings"
 	"testing"
 )
@@ -113,5 +114,30 @@ func TestChatFilterSettingsSurviveSaveAndLoad(t *testing.T) {
 	}
 	if len(got.Brief.ExcludeChats) != 1 || got.Brief.ExcludeChats[0] != "Chess, Thursdays" || !got.Brief.SkipMuted {
 		t.Errorf("round trip lost the filter settings: %+v", got.Brief)
+	}
+}
+
+func TestUsageTrackingIsOnByDefaultAndCanBeTurnedOff(t *testing.T) {
+	c := Default()
+	if !c.Usage.Track {
+		t.Fatal("usage tracking should be on by default")
+	}
+	if err := c.Set("usage.track", "false"); err != nil || c.Usage.Track {
+		t.Errorf("Set usage.track false: %v, track = %v", err, c.Usage.Track)
+	}
+	t.Setenv("WILLY_CONFIG", t.TempDir()+"/config.toml")
+	if err := Save(c); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Load()
+	if err != nil || got.Usage.Track {
+		t.Errorf("an off switch must survive save and load: %v, track = %v", err, got.Usage.Track)
+	}
+	// A settings file written before this feature has no [usage] section: tracking stays on.
+	if err := os.WriteFile(os.Getenv("WILLY_CONFIG"), []byte("[brief]\ntime = \"07:00\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Load(); err != nil || !got.Usage.Track {
+		t.Errorf("old settings file: %v, track = %v", err, got.Usage.Track)
 	}
 }
