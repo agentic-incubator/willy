@@ -177,7 +177,7 @@ func TestClaudeRunsFromAnEmptyFolder(t *testing.T) {
 	t.Chdir(here)
 	fake := filepath.Join(t.TempDir(), "claude")
 	script := "#!/bin/sh\npwd\nls -A | wc -l\n"
-	if err := os.WriteFile(fake, []byte(script), 0o700); err != nil {
+	if err := os.WriteFile(fake, []byte(script), 0o700); err != nil { //nolint:gosec // G306: a stand-in for the claude program has to be executable
 		t.Fatal(err)
 	}
 	out, err := runClaude(context.Background(), nil, fake)
