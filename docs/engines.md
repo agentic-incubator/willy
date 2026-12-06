@@ -13,6 +13,8 @@ leave it**.
 | **A model on this computer** | Nowhere. They stay on your computer | Free; needs a reasonably powerful computer | LM Studio, Ollama or llama.cpp, and a downloaded model |
 | **Another provider's API** | That provider (OpenAI, xAI, Google, Anthropic, OpenRouter, ...) | Pay per use, with your API key | An API key |
 
+Whichever you pick, `willy usage` shows how many tokens your briefs use, per day, week, month, year and all time.
+
 Voice notes are turned into text on your computer in every case. Only the text goes to the model.
 
 With a model on your computer, willy is private from end to end: wacli keeps the copy of WhatsApp on your
@@ -124,6 +126,10 @@ can be added the same way Claude Code is: one small engine, plus a test that the
 - `internal/brief` defines a `Model`: anything that takes a system prompt, an instruction and an input,
   and returns text. `ClaudeCode` runs `claude -p` with tools off. `API` posts to `<base_url>/chat/completions`
   with exactly four fields: `model`, `messages` (system and user), `temperature` and `stream`.
+- Both engines also implement `Metered`: they return the tokens a call used (Claude Code's `--output-format
+  json` result, or the `usage` block in a chat-completions answer; an estimate, marked as one, when a server
+  leaves it out). `Meter` wraps a `Model`, adds the calls up, and `cmd/willy` writes one line per run to the
+  log in `internal/usage`. Asking for usage never adds a request field: the four above are all there is.
 - `Writer` estimates the size of the day's bundle against `engine.context_tokens`. If it won't fit,
   `Split` cuts it by chat (keeping each Community together where it can, and trimming a single chat's
   oldest messages when that chat alone is too big). Each part is written with the extra instructions in

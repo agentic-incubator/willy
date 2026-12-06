@@ -42,6 +42,12 @@ type Config struct {
 	Email    Email    `toml:"email"`
 	Obsidian Obsidian `toml:"obsidian"`
 	Notion   Notion   `toml:"notion"`
+	Usage    Usage    `toml:"usage"`
+}
+
+// Usage controls the local log of tokens used (see `willy usage`).
+type Usage struct {
+	Track bool `toml:"track"` // keep a log of tokens, messages and timings per run; numbers only, never message text
 }
 
 type Brief struct {
@@ -51,6 +57,12 @@ type Brief struct {
 	OutputDir   string   `toml:"output_dir"` // Markdown and HTML files land here
 	MyNames     []string `toml:"my_names"`   // names people call you, to spot questions aimed at you
 	MaxPerChat  int      `toml:"max_messages_per_chat"`
+	// IncludeChats limits the brief to chats with these names ("*" matches any text); empty means all chats.
+	IncludeChats []string `toml:"include_chats"`
+	// ExcludeChats leaves these chats out of the brief entirely. It wins over IncludeChats.
+	ExcludeChats []string `toml:"exclude_chats"`
+	SkipArchived bool     `toml:"skip_archived"` // leave out chats archived in WhatsApp
+	SkipMuted    bool     `toml:"skip_muted"`    // leave out chats that are muted right now
 }
 
 type Wacli struct {
@@ -154,6 +166,7 @@ func Default() Config {
 		Engine: Engine{Use: EngineClaudeCode, Preset: "claude-code"},
 		Claude: Claude{Path: "claude"},
 		Email:  Email{SMTPPort: 587},
+		Usage:  Usage{Track: true},
 		Obsidian: Obsidian{
 			Folder: "Daily Briefs",
 		},
@@ -359,6 +372,16 @@ func (c *Config) Set(key, value string) error {
 		c.Brief.MyNames = list()
 	case "brief.max_messages_per_chat":
 		c.Brief.MaxPerChat, err = num()
+	case "brief.include_chats":
+		c.Brief.IncludeChats = list()
+	case "brief.exclude_chats":
+		c.Brief.ExcludeChats = list()
+	case "brief.skip_archived":
+		c.Brief.SkipArchived, err = boolean()
+	case "brief.skip_muted":
+		c.Brief.SkipMuted, err = boolean()
+	case "usage.track":
+		c.Usage.Track, err = boolean()
 	case "wacli.path":
 		c.Wacli.Path = value
 	case "wacli.store":

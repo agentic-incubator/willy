@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/agentic-incubator/willy/internal/config"
+	"github.com/agentic-incubator/willy/internal/usage"
 )
 
 // API calls an OpenAI-style chat-completions endpoint: LM Studio, Ollama and llama.cpp on this computer,
@@ -47,6 +48,11 @@ type chatResponse struct {
 		} `json:"message"`
 		FinishReason string `json:"finish_reason"`
 	} `json:"choices"`
+	// Usage is what the server says it counted. Some local servers leave it out.
+	Usage *struct {
+		PromptTokens     int `json:"prompt_tokens"`
+		CompletionTokens int `json:"completion_tokens"`
+	} `json:"usage"`
 	Error *struct {
 		Message string `json:"message"`
 	} `json:"error"`
@@ -66,25 +72,39 @@ func (a API) Request(system, instruction, input string) ([]byte, error) {
 
 // Complete implements Model.
 func (a API) Complete(ctx context.Context, system, instruction, input string) (string, error) {
+	out, _, err := a.CompleteMetered(ctx, system, instruction, input)
+	return out, err
+}
+
+// CompleteMetered implements Metered. The token counts are the server's own when it sends them, and an
+// estimate (marked as one) when it doesn't.
+func (a API) CompleteMetered(ctx context.Context, system, instruction, input string) (string, usage.Tokens, error) {
 	body, err := a.Request(system, instruction, input)
 	if err != nil {
-		return "", err
+		return "", usage.Tokens{}, err
 	}
 	var r chatResponse
 	if err := a.do(ctx, http.MethodPost, "/chat/completions", body, &r); err != nil {
-		return "", err
+		return "", usage.Tokens{}, err
 	}
 	if r.Error != nil {
-		return "", fmt.Errorf("%s: %s", a.host(), r.Error.Message)
+		return "", usage.Tokens{}, fmt.Errorf("%s: %s", a.host(), r.Error.Message)
 	}
 	if len(r.Choices) == 0 {
-		return "", fmt.Errorf("%s returned no answer", a.host())
+		return "", usage.Tokens{}, fmt.Errorf("%s returned no answer", a.host())
 	}
 	ch := r.Choices[0]
-	if ch.FinishReason == "length" {
-		return "", fmt.Errorf("%s stopped before the brief was finished: the model ran out of room. Lower engine.context_tokens so the day is written in smaller parts, or give the model a bigger context window", a.host())
+	var t usage.Tokens
+	if r.Usage != nil && (r.Usage.PromptTokens > 0 || r.Usage.CompletionTokens > 0) {
+		t = usage.Tokens{Input: r.Usage.PromptTokens, Output: r.Usage.CompletionTokens}
+	} else {
+		t = usage.Estimate(len(system)+len(instruction)+len(input), len(ch.Message.Content))
 	}
-	return ch.Message.Content, nil
+	t.Model = a.Model
+	if ch.FinishReason == "length" {
+		return "", t, fmt.Errorf("%s stopped before the brief was finished: the model ran out of room. Lower engine.context_tokens so the day is written in smaller parts, or give the model a bigger context window", a.host())
+	}
+	return ch.Message.Content, t, nil
 }
 
 // Models lists the models the server offers (GET /models).

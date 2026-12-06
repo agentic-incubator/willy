@@ -92,10 +92,61 @@ willy run --now --dry-run          # try it
 | `willy doctor` | Check everything and say what to fix |
 | `willy engine show` | Who writes the brief, and where your messages go; switch with `willy engine use` ([guide](docs/engines.md)) |
 | `willy engine test` | Write a brief from a made-up day, to check the model works |
+| `willy usage` | See how many tokens your briefs use: today, this week, this month, this year, all time |
 | `willy config show` | See your settings; change them with `willy config set` or `/willy:willy-config` |
 | `willy secret set email-password` | Save the email app password (or `notion-token`) in your keychain |
 | `willy schedule show` | See when the jobs run |
 | `willy schedule uninstall` | Stop the background jobs |
+
+## Choose which chats go in the brief
+
+By default every chat with new messages is read, including archived and muted ones. To leave some out:
+
+```sh
+willy config set brief.exclude_chats "*padel*, Old Reunion"   # never read these
+willy config set brief.include_chats "Family, Work*"          # or: read only these
+willy config set brief.skip_archived true                     # leave out chats you archived in WhatsApp
+willy config set brief.skip_muted true                        # leave out chats that are muted right now
+```
+
+- willy keeps the newest 300 messages of each chat in a brief (change it with
+  `willy config set brief.max_messages_per_chat 500`); a 24-hour window rarely comes near that.
+- Archived and muted status come from wacli's copy, so a change you make on your phone shows up after the
+  next sync.
+- Names ignore capital letters, and `*` stands for any text, so `*padel*` covers every chat with "padel" in
+  its name. A name that is also a Community covers all the groups inside it.
+- `exclude_chats` wins over `include_chats`. Clear a list with an empty value: `willy config set brief.exclude_chats ""`.
+- Names with a comma in them can't be set from the command; put them in the settings file as a list.
+- Check what's left with `willy collect`, which prints what the model would read, without asking a model.
+
+Chats you leave out are never sent to the model, and willy never downloads their voice notes. They are
+still in wacli's copy on your computer, because the background sync stores everything.
+
+## How many tokens does it use?
+
+Every brief adds one line to a small log on your computer, and `willy usage` adds it up:
+
+```sh
+willy usage                      # today, this week, this month, this year, all time, and a split by engine
+willy usage --by day             # one row per day (also: week, month, year; --last 30 for more rows)
+willy usage --json               # the same numbers for a spreadsheet or a script
+```
+
+- It works whichever engine writes the brief. On a **Claude subscription** there is no per-token bill:
+  the tokens count toward your plan's limits, and the **At API prices** column shows what the same use
+  would cost on the pay-per-token API. With a **paid API** the provider bills those tokens. With a
+  **local model** they cost nothing but your computer's time.
+- Claude Code and most API servers report their own token counts. When a server doesn't (some local ones),
+  willy estimates from the size of the messages and marks those figures with `~`.
+- Tokens in is everything the model read, including text its provider cached. Part of every brief is a fixed
+  cost: willy's instructions plus Claude Code's own setup, roughly 4,000 to 5,000 tokens in our tests, and
+  more if your own Claude Code settings (global instructions, for example) are long. willy runs Claude Code
+  from an empty folder, so a project's `CLAUDE.md` is never added. The rest grows with how many messages
+  you got.
+- The log holds numbers only: the day, which engine and model, message and chat counts, token counts, how
+  long the model took. No messages, no names, no chat names, no briefs. It lives in
+  `~/.local/share/willy/usage.jsonl`. Delete it to start over, or turn it off with
+  `willy config set usage.track false`.
 
 ## Where things live
 
@@ -103,6 +154,7 @@ willy run --now --dry-run          # try it
 |---|---|
 | Your briefs | `~/Documents/willy/YYYY-MM-DD.md` (and `.html`), or your Obsidian vault |
 | Settings | `~/.config/willy/config.toml` |
+| Token log | `~/.local/share/willy/usage.jsonl` (numbers only) |
 | WhatsApp copy | wacli's store: `~/.wacli` on a Mac, `~/.local/state/wacli` on Linux |
 | Logs | `~/Library/Logs/willy` on a Mac, `~/.local/state/willy/logs` on Linux |
 
@@ -111,7 +163,8 @@ willy run --now --dry-run          # try it
 - Your messages are copied to a database on your computer, in wacli's store. It stays there until you
   delete it (it's capped at 4 GB by default).
 - Each morning, the last 24 hours of message text and voice-note transcripts go to the model that writes
-  the brief. That includes other people's messages in your groups. By default that's Anthropic, through
+  the brief (minus any chats you [left out](#choose-which-chats-go-in-the-brief)). That includes other
+  people's messages in your groups. By default that's Anthropic, through
   your own Claude subscription.
 - **To keep everything on your computer**, use a local model: `willy engine use ollama` (or `lmstudio`,
   `llamacpp`). willy then refuses to send messages anywhere else. See [choosing who writes the brief](docs/engines.md).

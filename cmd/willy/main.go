@@ -20,12 +20,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/agentic-incubator/willy/internal/brief"
 	"github.com/agentic-incubator/willy/internal/collect"
 	"github.com/agentic-incubator/willy/internal/config"
 	"github.com/agentic-incubator/willy/internal/deliver"
 	"github.com/agentic-incubator/willy/internal/guard"
 	"github.com/agentic-incubator/willy/internal/schedule"
 	"github.com/agentic-incubator/willy/internal/secret"
+	"github.com/agentic-incubator/willy/internal/usage"
 	"github.com/agentic-incubator/willy/internal/voice"
 	"github.com/agentic-incubator/willy/internal/wacli"
 )
@@ -33,7 +35,7 @@ import (
 // version is set at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
-const usage = `willy: a daily brief of your WhatsApp, written by the model you choose. Read-only.
+const helpText = `willy: a daily brief of your WhatsApp, written by the model you choose. Read-only.
 
 Usage:
   willy run [--now] [--dry-run] [--hours N] [--formats a,b]   collect, write and deliver a brief
@@ -42,6 +44,7 @@ Usage:
   willy secret set|delete <email-password|notion-token|NAME-api-key>
   willy engine show | list | use <preset> [model] | models | test
                                                                choose who writes the brief (see willy engine list)
+  willy usage [--by day|week|month|year] [--last N] [--json]   tokens used by your briefs: today, this week, ... all time
   willy schedule install | uninstall | show
   willy model download [base|base.en|small|small.en]          fetch a whisper.cpp model for voice notes
   willy doctor                                                 check everything
@@ -54,7 +57,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	if len(os.Args) < 2 {
-		fmt.Fprint(os.Stderr, usage)
+		fmt.Fprint(os.Stderr, helpText)
 		os.Exit(2)
 	}
 	var err error
@@ -73,14 +76,16 @@ func main() {
 		err = cmdModel(ctx, os.Args[2:])
 	case "engine":
 		err = cmdEngine(ctx, os.Args[2:])
+	case "usage":
+		err = cmdUsage(os.Args[2:])
 	case "doctor":
 		err = cmdDoctor(ctx)
 	case "version", "--version", "-v":
 		fmt.Println("willy", version)
 	case "help", "--help", "-h":
-		fmt.Print(usage)
+		fmt.Print(helpText)
 	default:
-		fmt.Fprintf(os.Stderr, "unknown command %q\n\n%s", os.Args[1], usage)
+		fmt.Fprintf(os.Stderr, "unknown command %q\n\n%s", os.Args[1], helpText)
 		os.Exit(2)
 	}
 	if err != nil {
@@ -133,6 +138,20 @@ func cmdRun(ctx context.Context, args []string, collectOnly bool) error {
 	if err != nil {
 		return fmt.Errorf("reading groups: %w", err)
 	}
+	filter := collect.Filter{
+		Include: c.Brief.IncludeChats, Exclude: c.Brief.ExcludeChats,
+		SkipArchived: c.Brief.SkipArchived, SkipMuted: c.Brief.SkipMuted,
+	}
+	left := 0
+	if filter.Active() {
+		msgs, chats, left = filter.Apply(msgs, chats, groups, end)
+		if left > 0 {
+			logf("left out %d chat(s) that had messages, because of your include/exclude, archived and muted settings", left)
+		}
+		if left > 0 && len(msgs) == 0 {
+			logf("those settings left out every chat that had messages: check `willy config show`")
+		}
+	}
 	in := collect.Input{
 		Messages: msgs, Chats: chats, Groups: groups, Start: start, End: end, Location: time.Local,
 		MyNames: c.Brief.MyNames, MaxPerChat: c.Brief.MaxPerChat,
@@ -151,7 +170,10 @@ func cmdRun(ctx context.Context, args []string, collectOnly bool) error {
 		return err
 	}
 	logf("writing the brief: %s", writer.Model.Where())
+	meter := &brief.Meter{Model: writer.Model}
+	writer.Model = meter
 	md, err := writer.Write(ctx, b)
+	recordUsage(c, usage.KindBrief, end, b, len(in.Transcripts), left, meter, err == nil)
 	if err != nil {
 		return err
 	}
