@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"os/exec"
 	"sort"
 	"strings"
@@ -124,8 +125,17 @@ func (r claudeResult) tokens() usage.Tokens {
 	return t
 }
 
+// runClaude runs claude from a fresh empty folder. Claude Code reads CLAUDE.md and AGENTS.md from the folder
+// it starts in, so running it from wherever willy happened to be started (a project, say) would add that
+// project's instructions to every brief: thousands of extra tokens, sitting next to other people's messages.
 func runClaude(ctx context.Context, stdin []byte, name string, args ...string) ([]byte, error) {
+	dir, err := os.MkdirTemp("", "willy-claude-")
+	if err != nil {
+		return nil, fmt.Errorf("claude: making an empty folder to run in: %w", err)
+	}
+	defer os.RemoveAll(dir)
 	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Dir = dir
 	cmd.Stdin = bytes.NewReader(stdin)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

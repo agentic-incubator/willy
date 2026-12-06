@@ -109,6 +109,10 @@ willy config set brief.skip_archived true                     # leave out chats 
 willy config set brief.skip_muted true                        # leave out chats that are muted right now
 ```
 
+- willy keeps the newest 300 messages of each chat in a brief (change it with
+  `willy config set brief.max_messages_per_chat 500`); a 24-hour window rarely comes near that.
+- Archived and muted status come from wacli's copy, so a change you make on your phone shows up after the
+  next sync.
 - Names ignore capital letters, and `*` stands for any text, so `*padel*` covers every chat with "padel" in
   its name. A name that is also a Community covers all the groups inside it.
 - `exclude_chats` wins over `include_chats`. Clear a list with an empty value: `willy config set brief.exclude_chats ""`.
@@ -135,8 +139,10 @@ willy usage --json               # the same numbers for a spreadsheet or a scrip
 - Claude Code and most API servers report their own token counts. When a server doesn't (some local ones),
   willy estimates from the size of the messages and marks those figures with `~`.
 - Tokens in is everything the model read, including text its provider cached. Part of every brief is a fixed
-  cost (willy's instructions and Claude Code's own setup, roughly 4,000 tokens); the rest grows with how
-  many messages you got.
+  cost: willy's instructions plus Claude Code's own setup, roughly 4,000 to 5,000 tokens in our tests, and
+  more if your own Claude Code settings (global instructions, for example) are long. willy runs Claude Code
+  from an empty folder, so a project's `CLAUDE.md` is never added. The rest grows with how many messages
+  you got.
 - The log holds numbers only: the day, which engine and model, message and chat counts, token counts, how
   long the model took. No messages, no names, no chat names, no briefs. It lives in
   `~/.local/share/willy/usage.jsonl`. Delete it to start over, or turn it off with

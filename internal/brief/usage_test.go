@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -159,4 +162,48 @@ func TestMeterCountsFailedCallsAndPassesTheError(t *testing.T) {
 	if _, calls, _ := m.Totals(); calls != 1 {
 		t.Errorf("calls = %d, want 1", calls)
 	}
+}
+
+// Claude Code reads CLAUDE.md from the folder it starts in. willy must start it somewhere empty, never in
+// the folder willy was run from.
+func TestClaudeRunsFromAnEmptyFolder(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a shell script as a stand-in for claude")
+	}
+	here := t.TempDir()
+	if err := os.WriteFile(filepath.Join(here, "CLAUDE.md"), []byte("made-up project instructions"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(here)
+	fake := filepath.Join(t.TempDir(), "claude")
+	script := "#!/bin/sh\npwd\nls -A | wc -l\n"
+	if err := os.WriteFile(fake, []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	out, err := runClaude(context.Background(), nil, fake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Fields(string(out))
+	if len(lines) != 2 {
+		t.Fatalf("output = %q", out)
+	}
+	if lines[1] != "0" {
+		t.Errorf("claude started in a folder with %s entries, want an empty one", lines[1])
+	}
+	if got, _ := filepath.EvalSymlinks(lines[0]); got == mustEval(t, here) {
+		t.Errorf("claude started in %s, the folder willy was run from", lines[0])
+	}
+	if _, err := os.Stat(lines[0]); err == nil {
+		t.Errorf("the empty folder %s was not cleaned up", lines[0])
+	}
+}
+
+func mustEval(t *testing.T, p string) string {
+	t.Helper()
+	got, err := filepath.EvalSymlinks(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
 }
