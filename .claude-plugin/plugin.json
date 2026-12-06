@@ -1,6 +1,6 @@
 {
   "name": "willy",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A daily brief of your WhatsApp chats, groups, Communities and Channels, written by the AI you choose (Claude, or a model on your own computer) from a local, read-only copy (wacli). Setup walks novices through everything.",
   "author": {
     "name": "agentic-incubator"

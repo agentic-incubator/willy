@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0](https://github.com/agentic-incubator/willy/compare/v0.3.0...v0.4.0) (2026-12-06)
+
+
+### ✨ Features
+
+* choose which chats go in the brief ([22e800f](https://github.com/agentic-incubator/willy/commit/22e800f7cacb1c62345d1fdba6780292826c7c39))
+* report tokens used per day, week, month, year and all time ([22e800f](https://github.com/agentic-incubator/willy/commit/22e800f7cacb1c62345d1fdba6780292826c7c39))
+
+
+### 🐛 Bug fixes
+
+* run Claude Code from an empty folder, and correct the token overhead note ([22e800f](https://github.com/agentic-incubator/willy/commit/22e800f7cacb1c62345d1fdba6780292826c7c39))
+
+
+### 📚 Documentation
+
+* give Jot and Moxie feelings that change with the story ([#21](https://github.com/agentic-incubator/willy/issues/21)) ([e846493](https://github.com/agentic-incubator/willy/commit/e846493a125daf8b28dc99a50a96fe84cf90cf57))
+
 ## [0.3.0](https://github.com/agentic-incubator/willy/compare/v0.2.2...v0.3.0) (2026-12-05)
 
 
